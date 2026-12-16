@@ -192,6 +192,16 @@
         ]
       }
     },
+    "gotchas/hive-handover-plan-not-children.md": {
+      "created": "2026-12-16T22:45:22.354106658Z",
+      "tracked_since": "2026-12-16T22:45:22.354106658Z",
+      "discoveries": {
+        "count": 0
+      },
+      "retrievals": {
+        "count": 0
+      }
+    },
     "gotchas/hive-on-macos-gaps.md": {
       "created": "2026-12-16T19:04:01.678685891Z",
       "tracked_since": "2026-12-16T19:04:01.678685891Z",
