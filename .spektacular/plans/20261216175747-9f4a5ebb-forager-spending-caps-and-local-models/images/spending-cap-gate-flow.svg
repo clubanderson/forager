@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="sans-serif" font-size="14">
+  <rect width="900" height="560" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <g stroke="#222" stroke-width="2" fill="#ffffff">
+    <rect x="40" y="30" width="220" height="56" rx="6"/>
+    <rect x="340" y="30" width="220" height="56" rx="6"/>
+    <polygon points="450,130 560,180 450,230 340,180"/>
+    <rect x="620" y="152" width="240" height="56" rx="6"/>
+    <rect x="340" y="268" width="220" height="56" rx="6"/>
+    <polygon points="450,360 570,410 450,460 330,410"/>
+    <rect x="620" y="382" width="240" height="56" rx="6"/>
+    <rect x="40" y="382" width="220" height="56" rx="6"/>
+    <rect x="40" y="230" width="220" height="56" rx="6"/>
+    <rect x="40" y="130" width="220" height="56" rx="6"/>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="150" y="55">Task assigned to</text><text x="150" y="73">the pay-per-use relay</text>
+    <text x="450" y="55">Task ends; service reads</text><text x="450" y="73">its cost from hive</text>
+    <text x="450" y="185">Cost known?</text>
+    <text x="740" y="177">Stop taking work:</text><text x="740" y="195">"spending unknown"</text>
+    <text x="450" y="293">Add cost to the</text><text x="450" y="311">spending ledger</text>
+    <text x="450" y="406">Below daily and</text><text x="450" y="424">monthly caps?</text>
+    <text x="740" y="407">Stop taking work:</text><text x="740" y="425">"spending cap reached"</text>
+    <text x="150" y="407">Permit one task</text><text x="150" y="425">(gate opens)</text>
+    <text x="150" y="255">Relay asks hive</text><text x="150" y="273">for one task</text>
+    <text x="150" y="155">Gate closes:</text><text x="150" y="173">no new tasks</text>
+  </g>
+  <g stroke="#222" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M260,58 L338,58"/>
+    <path d="M450,86 L450,128"/>
+    <path d="M560,180 L618,180"/>
+    <path d="M450,230 L450,266"/>
+    <path d="M450,324 L450,358"/>
+    <path d="M570,410 L618,410"/>
+    <path d="M330,410 L262,410"/>
+    <path d="M150,382 L150,288"/>
+    <path d="M150,230 L150,188"/>
+    <path d="M150,130 L150,88"/>
+    <path d="M740,438 L740,510 L150,510 L150,440"/>
+  </g>
+  <g fill="#222" font-size="13">
+    <text x="568" y="170">no</text>
+    <text x="458" y="252">yes</text>
+    <text x="576" y="400">no</text>
+    <text x="280" y="400">yes</text>
+    <text x="300" y="530">cap resets (local midnight, or the 1st of the month)</text>
+  </g>
+</svg>

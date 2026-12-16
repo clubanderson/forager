@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" font-family="sans-serif" font-size="14">
+  <rect width="900" height="640" fill="#ffffff"/>
+  <g stroke="#222" stroke-width="2" fill="#ffffff">
+    <rect x="20" y="20" width="560" height="600" rx="8"/>
+    <rect x="40" y="80" width="520" height="70" rx="6"/>
+    <rect x="40" y="165" width="520" height="190" rx="6"/>
+    <rect x="40" y="370" width="520" height="230" rx="6"/>
+    <circle cx="62" cy="104" r="8"/><circle cx="62" cy="189" r="8"/><circle cx="62" cy="394" r="8"/>
+    <rect x="190" y="215" width="110" height="30" rx="4"/>
+    <rect x="190" y="255" width="110" height="30" rx="4"/>
+    <rect x="190" y="420" width="250" height="30" rx="4"/>
+    <rect x="190" y="460" width="250" height="30" rx="4"/>
+    <rect x="600" y="20" width="280" height="240" rx="8"/>
+  </g>
+  <circle cx="62" cy="189" r="4" fill="#222"/>
+  <g fill="#222">
+    <text x="40" y="55" font-size="18" font-weight="bold">How you pay for Claude Code</text>
+    <text x="80" y="109" font-weight="bold">Subscription</text>
+    <text x="80" y="132">Keep a quota reserve of 20% (Forager core)</text>
+    <text x="80" y="194" font-weight="bold">Pay per use (API key)</text>
+    <text x="60" y="235">Daily cap (USD)</text><text x="200" y="235">10.00</text>
+    <text x="60" y="275">Monthly cap (USD)</text><text x="200" y="275">100.00</text>
+    <text x="60" y="310">Spent today 3.20 of 10.00; this month 41.00 of 100.00</text>
+    <text x="60" y="335">Checked between tasks: one task can go a little over.</text>
+    <text x="80" y="399" font-weight="bold">Local model on this computer</text>
+    <text x="60" y="440">Model server</text><text x="200" y="440">http://localhost:11434</text>
+    <text x="60" y="480">Model</text><text x="200" y="480">qwen3-coder (found 3)</text>
+    <text x="60" y="520">Accepted by: good-first-issues hive</text>
+    <text x="60" y="545">Not accepted by: docs hive (requires claude-opus*)</text>
+    <text x="60" y="575">Uses no quota or money.</text>
+    <text x="620" y="50" font-size="16" font-weight="bold">Simple View addition</text>
+    <text x="620" y="85">Working on acme/widgets #42</text>
+    <text x="620" y="115">Spent today: 3.20 of 10.00 USD</text>
+    <text x="620" y="140">This month: 41.00 of 100.00 USD</text>
+    <text x="620" y="180" font-weight="bold">When a cap is reached:</text>
+    <text x="620" y="205">"Spending cap reached (daily).</text>
+    <text x="620" y="228">Work resumes at midnight."</text>
+  </g>
+</svg>

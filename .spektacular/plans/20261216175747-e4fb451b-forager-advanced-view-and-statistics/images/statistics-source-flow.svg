@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="sans-serif" font-size="14">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="420" fill="#ffffff"/>
+  <!-- window -->
+  <rect x="20" y="30" width="170" height="60" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="40" y="56">Window opens</text>
+  <text x="40" y="76">Statistics tab</text>
+  <!-- service -->
+  <rect x="250" y="30" width="200" height="60" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="266" y="56">Service: cached and</text>
+  <text x="266" y="76">fresh (under 5 min)?</text>
+  <line x1="190" y1="60" x2="250" y2="60" stroke="#222" marker-end="url(#a)"/>
+  <text x="196" y="52" font-size="12">GetStatistics</text>
+  <line x1="450" y1="60" x2="700" y2="60" stroke="#222" marker-end="url(#a)"/>
+  <text x="560" y="52" font-size="12">yes</text>
+  <rect x="700" y="30" width="180" height="60" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="716" y="56">Return statistics</text>
+  <text x="716" y="76">with their age</text>
+  <!-- decision -->
+  <line x1="350" y1="90" x2="350" y2="150" stroke="#222" marker-end="url(#a)"/>
+  <text x="358" y="124" font-size="12">no</text>
+  <polygon points="350,150 470,200 350,250 230,200" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="290" y="196">Hive offers the</text>
+  <text x="288" y="214">stats capability?</text>
+  <!-- yes branch -->
+  <line x1="470" y1="200" x2="560" y2="200" stroke="#222" marker-end="url(#a)"/>
+  <text x="490" y="192" font-size="12">yes</text>
+  <rect x="560" y="170" width="200" height="60" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="574" y="196">hivectl hives stats</text>
+  <text x="574" y="216">(hivectl's credential)</text>
+  <line x1="760" y1="200" x2="790" y2="200" stroke="#222"/>
+  <line x1="790" y1="200" x2="790" y2="90" stroke="#222" marker-end="url(#a)"/>
+  <!-- no branch -->
+  <line x1="350" y1="250" x2="350" y2="310" stroke="#222" marker-end="url(#a)"/>
+  <text x="358" y="284" font-size="12">no</text>
+  <rect x="230" y="310" width="240" height="60" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="244" y="336">Public leaderboard: tier,</text>
+  <text x="244" y="356">tasks completed, standing</text>
+  <line x1="470" y1="340" x2="560" y2="340" stroke="#222" marker-end="url(#a)"/>
+  <rect x="560" y="310" width="260" height="60" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="574" y="336">Other figures marked</text>
+  <text x="574" y="356">"not available from this hive"</text>
+  <line x1="820" y1="310" x2="820" y2="90" stroke="#222" marker-end="url(#a)"/>
+  <text x="20" y="410" font-size="12">Hive unreachable: show the last cached figures with their age, or say they could not be read. Never show zeros for unknown figures.</text>
+</svg>

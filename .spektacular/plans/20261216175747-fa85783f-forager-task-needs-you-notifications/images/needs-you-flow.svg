@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" font-family="sans-serif" font-size="14">
+  <rect width="900" height="640" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <g stroke="#222" stroke-width="1.5" fill="#ffffff">
+    <rect x="320" y="20" width="260" height="50" rx="6"/>
+    <polygon points="450,100 590,150 450,200 310,150"/>
+    <rect x="640" y="125" width="230" height="50" rx="6"/>
+    <rect x="320" y="230" width="260" height="50" rx="6"/>
+    <polygon points="450,310 590,355 450,400 310,355"/>
+    <rect x="30" y="330" width="230" height="50" rx="6"/>
+    <rect x="320" y="430" width="260" height="50" rx="6"/>
+    <rect x="640" y="430" width="230" height="50" rx="6"/>
+    <rect x="640" y="540" width="230" height="50" rx="6"/>
+    <rect x="320" y="540" width="260" height="50" rx="6"/>
+  </g>
+  <g fill="#111" text-anchor="middle">
+    <text x="450" y="42">Every 5 minutes, or relay status</text>
+    <text x="450" y="60">changes, or the window opens</text>
+    <text x="450" y="146">hivectl offers the</text>
+    <text x="450" y="164">waiting list?</text>
+    <text x="755" y="147">Show "this hive cannot tell</text>
+    <text x="755" y="165">Forager when it needs you"</text>
+    <text x="450" y="252">Service runs hivectl waiting -o json</text>
+    <text x="450" y="270">(hivectl uses its own hive token)</text>
+    <text x="450" y="352">Item new since</text>
+    <text x="450" y="370">last check?</text>
+    <text x="145" y="352">Keep showing it as</text>
+    <text x="145" y="370">waiting on you</text>
+    <text x="450" y="452">Desktop notification: what is</text>
+    <text x="450" y="470">needed + "Open on GitHub"</text>
+    <text x="755" y="452">Contributor acts: browser</text>
+    <text x="755" y="470">opens the question or review</text>
+    <text x="755" y="562">Contributor answers</text>
+    <text x="755" y="580">on GitHub</text>
+    <text x="450" y="562">Hive drops the item; next check</text>
+    <text x="450" y="580">removes it from Forager</text>
+  </g>
+  <g stroke="#222" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <line x1="450" y1="70" x2="450" y2="100"/>
+    <line x1="590" y1="150" x2="640" y2="150"/>
+    <line x1="450" y1="200" x2="450" y2="230"/>
+    <line x1="450" y1="280" x2="450" y2="310"/>
+    <line x1="310" y1="355" x2="260" y2="355"/>
+    <line x1="450" y1="400" x2="450" y2="430"/>
+    <line x1="580" y1="455" x2="640" y2="455"/>
+    <line x1="755" y1="480" x2="755" y2="540"/>
+    <line x1="640" y1="565" x2="580" y2="565"/>
+    <path d="M320,565 L10,565 L10,45 L320,45"/>
+  </g>
+  <g fill="#111" font-size="13">
+    <text x="600" y="140">no</text>
+    <text x="458" y="220">yes</text>
+    <text x="270" y="345">no</text>
+    <text x="458" y="420">yes</text>
+    <text x="18" y="300">next check</text>
+  </g>
+</svg>

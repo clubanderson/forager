@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" font-family="sans-serif" font-size="14">
+  <rect width="760" height="460" fill="#ffffff"/>
+  <rect x="20" y="20" width="720" height="420" rx="8" fill="#fff" stroke="#222" stroke-width="1.5"/>
+  <text x="40" y="52" font-size="18" font-weight="bold" fill="#111">AI tool for this relay</text>
+  <text x="40" y="76" font-size="13" fill="#333">Hive: example-hive. Changing the tool asks for your consent again.</text>
+  <g stroke="#222" stroke-width="1.2" fill="#fff">
+    <rect x="40" y="92" width="680" height="40"/>
+    <rect x="40" y="132" width="680" height="40"/>
+    <rect x="40" y="172" width="680" height="40"/>
+    <rect x="40" y="212" width="680" height="40"/>
+    <rect x="40" y="252" width="680" height="40"/>
+  </g>
+  <g fill="#111" font-size="13">
+    <text x="52" y="117">(o) Claude Code</text><text x="250" y="117">Signed in</text><text x="420" y="117">Quota 64% left, reserve 20%</text>
+    <text x="52" y="157">( ) Codex</text><text x="250" y="157">Signed out</text><text x="420" y="157">[ Sign in... ]</text>
+    <text x="52" y="197">( ) agy</text><text x="250" y="197">Signed in</text><text x="420" y="197">Quota 81% left</text>
+    <text x="52" y="237">( ) Kiro</text><text x="250" y="237">Not available</text><text x="420" y="237">Needs a newer hivectl (container mode)</text>
+    <text x="52" y="277">( ) Gemini</text><text x="250" y="277">Not available</text><text x="420" y="277">Needs a newer hivectl</text>
+  </g>
+  <text x="40" y="322" font-size="14" font-weight="bold" fill="#111">Hive rules</text>
+  <text x="40" y="346" font-size="13" fill="#111">Model: [ gpt-5-codex      v ]   Effort: [ low  v ]</text>
+  <text x="40" y="370" font-size="13" fill="#111">Not accepted: this hive needs effort medium or higher. Accepted models: gpt-5*, claude-sonnet*</text>
+  <rect x="40" y="390" width="160" height="34" rx="5" fill="#fff" stroke="#888" stroke-dasharray="4 3"/>
+  <text x="120" y="412" text-anchor="middle" fill="#555">Use this tool (unavailable)</text>
+  <rect x="220" y="390" width="100" height="34" rx="5" fill="#fff" stroke="#222"/>
+  <text x="270" y="412" text-anchor="middle" fill="#111">Cancel</text>
+  <text x="350" y="412" font-size="12" fill="#333">Each row is a labelled radio; status and reason are read with it.</text>
+</svg>

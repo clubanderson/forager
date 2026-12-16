@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" font-family="sans-serif" font-size="14">
+  <rect width="1000" height="430" fill="#ffffff"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+  <text x="20" y="28" font-size="16" font-weight="bold" fill="#111">macOS release of Forager: from version tag to install</text>
+  <g stroke="#222" stroke-width="1.5" fill="#ffffff">
+    <rect x="20" y="60" width="170" height="60" rx="6"/>
+    <rect x="230" y="60" width="190" height="60" rx="6"/>
+    <rect x="460" y="60" width="190" height="60" rx="6"/>
+    <polygon points="785,55 860,90 785,125 710,90"/>
+    <rect x="460" y="190" width="190" height="60" rx="6"/>
+    <rect x="230" y="190" width="190" height="60" rx="6"/>
+    <rect x="20" y="190" width="170" height="60" rx="6"/>
+    <rect x="20" y="320" width="300" height="60" rx="6"/>
+    <rect x="370" y="320" width="300" height="60" rx="6"/>
+    <rect x="720" y="190" width="250" height="60" rx="6"/>
+  </g>
+  <g fill="#111" text-anchor="middle">
+    <text x="105" y="86">Version tag pushed</text><text x="105" y="104">(all checks green)</text>
+    <text x="325" y="86">Pinned macOS runner:</text><text x="325" y="104">build app + hivectl sidecar</text>
+    <text x="555" y="86">Sign with Developer ID,</text><text x="555" y="104">hardened runtime</text>
+    <text x="785" y="86">Apple notary</text><text x="785" y="104">accepts?</text>
+    <text x="555" y="216">Staple ticket;</text><text x="555" y="234">verify Gatekeeper check</text>
+    <text x="325" y="216">DMG and zip, with</text><text x="325" y="234">SHA256SUMS</text>
+    <text x="105" y="216">GitHub release</text><text x="105" y="234">(tag never reused)</text>
+    <text x="170" y="346">Contributor downloads the DMG:</text><text x="170" y="364">opens with no security bypass</text>
+    <text x="520" y="346">Cask PR to hivecommons tap</text><text x="520" y="364">(brew install --cask)</text>
+    <text x="845" y="216">Release fails;</text><text x="845" y="234">nothing is published</text>
+  </g>
+  <g stroke="#222" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <line x1="190" y1="90" x2="228" y2="90"/>
+    <line x1="420" y1="90" x2="458" y2="90"/>
+    <line x1="650" y1="90" x2="708" y2="90"/>
+    <polyline points="785,125 785,160 555,160 555,188"/>
+    <line x1="860" y1="90" x2="900" y2="90"/><polyline points="900,90 900,188"/>
+    <line x1="460" y1="220" x2="422" y2="220"/>
+    <line x1="230" y1="220" x2="192" y2="220"/>
+    <line x1="105" y1="250" x2="105" y2="318"/>
+    <polyline points="190,240 520,290 520,318"/>
+  </g>
+  <g fill="#111" font-size="13">
+    <text x="660" y="155">yes</text>
+    <text x="910" y="140">no</text>
+  </g>
+</svg>
