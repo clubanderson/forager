@@ -130,3 +130,5 @@ Running/administering a hive; replacing hivectl/relay; changing hive scheduling;
 - DONE snooze. ALL 9 PLANNED. Now step 6: present 5 cross-plan items to user (protocol version rule; design-table row ownership; duplicate Platform refactor macOS/Windows; quota reserve location working-hours vs spending-caps Budget; snooze 65-min reading).
 - User approved all 5 cross-plan proposals. Applying.
 - Step 6 done: plans edited, design doc rows added (32 rows), epic summary sections + decisions written, epic order added deps -> strict chain core>several>working>snooze>advanced>notifications>spending>ai-tools>macos>windows (shared files). NEXT: step 7 review with user (closing question), then epic handover file `forager-epic-remaining-specs` with 9 children.
+- User APPROVED epic review (9 plans + chain order). Writing epic handover forager-epic-remaining-specs.
+- Epic handover written: .hive/outbound/publish-forager-epic-remaining-specs.json (kind rfc, 9 children chain-blocked; body 7745 + children 20280 = 28025 B; 66 links verified committed). Next: final report + user clicks Publish spec….
