@@ -22,7 +22,7 @@ All paths are files in the `forager` repository unless prefixed with another rep
 - `docs/hive-changes/tool-login-holds.md` — detection for codex, gemini, kiro (headless) and agy (today Claude patterns only, `hive:bin/lib/pane-classifier.js:642-699,1145-1151`), recorded with `backend` in `relay-status.json` (`hive:bin/contributor-relay.js:2546-2575`) and parsed by `hive:src/pkg/hivectl/relay_status.go:18-41`. Extends core's `docs/hive-changes/login-and-quota-holds.md`.
 - `docs/hive-changes/hivectl-backend-check-and-relay-edit.md` — checkout-free `hivectl tools check <tool>` replacing `just contribute-check` (`hive:Justfile:495-508`, enforced `hive:src/pkg/hivectl/relays.go:248-265`) and `hivectl relays set <relay> --backend --model --effort -o json` (TUI-only today, `hive:src/docs/hivectl.md:1158`).
 - `docs/hive-changes/fake-hub-fixture.md` — extend: the fake AI tool answers as each backend name, with scripted sign-in, login expiry and quota readings.
-- `docs/design/forager/decisions-and-research.md` — add the five rows from plan.md Dependencies to "Hive changes Forager depends on" (needed by: more AI tools) and widen the sign-in row, through `spektacular design` (never by hand).
+- `docs/design/forager/decisions-and-research.md` — no edit: the rows were added to "Hive changes Forager depends on" during epic planning.
 - Complexity: Medium. Token estimate: ~30k. Agent strategy: 2 parallel agents (backends and sign-in; status, holds and fixture).
 
 ### Task: File the AI tool proposals with hive

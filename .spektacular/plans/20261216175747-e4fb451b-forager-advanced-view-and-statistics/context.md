@@ -29,7 +29,7 @@ All paths are in the `forager` repository. Files marked "(core)" are created by 
 - `crates/forager-core/src/state.rs` (core) — `hives: Vec<HiveView>`, `relays: Vec<RelayView>` with ai_tool, model, effort (from `hivectl hives list -o json`, `hive:src/pkg/hivectl/profiles.go:86-105`) and state/isolation (from relay status, `hive:src/pkg/hivectl/relay_status.go:17-41,105-122`).
 - `crates/forager-core/src/history.rs` — new: `EventEntry`, `RecentTask`, kind mapping table from audit `event` values (`terminal`, `assigned`, `declined`, `pr_opened`, `blocked_on_human`, `revoked`, …; `hive:src/docs/contributor-relay.md:1397-1406`) with a generic fallback kind.
 - `crates/forager-core/src/stats.rs` — new: `Statistics`, `TierView`, `NextTier`.
-- `crates/forager-core/src/protocol.rs` (core) — `GetEventLog`, `GetRecentTasks`, `GetStatistics`, `SetView`; replies `EventLog`, `RecentTasks`, `Statistics`; minor version bump.
+- `crates/forager-core/src/protocol.rs` (core) — `GetEventLog`, `GetRecentTasks`, `GetStatistics`, `SetView`; replies `EventLog`, `RecentTasks`, `Statistics`; protocol version +1.
 - `crates/forager-core/src/reason.rs` (core) — `StatisticsUnavailable{figure}`, `HistoryUnavailable`.
 - `crates/forager-core/src/hive/mod.rs` (core) — `relay_history`, `contributor_stats`, `public_leaderboard`; `Capabilities` gains `contributor_stats`, `audit_json_version`.
 - `crates/forager-core/src/hive/hivectl.rs` (core) — run `hivectl hives audit --json --since <t> --level lifecycle` (omit command rows) and `hivectl hives stats <hive> -o json`.
@@ -101,7 +101,7 @@ All paths are in the `forager` repository. Files marked "(core)" are created by 
 
 ## Migration Notes
 
-None for contributors: the action journal starts empty and Forager's settings gain one optional field (the last view, defaulting to Simple). The local protocol's minor version rises; window and service ship in one binary, so they always match.
+None for contributors: the action journal starts empty and Forager's settings gain one optional field (the last view, defaulting to Simple). The local protocol version rises by one; window and service ship in one binary, so they always match.
 
 ## Performance Considerations
 

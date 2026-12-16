@@ -111,7 +111,7 @@ Core's state model and protocol are unchanged. That covers `ForagerState` (with 
 - **Design documents this plan was built on:** `forager/decisions-and-research.md` from the `design` design source. It provides decisions 5 (macOS once there is a Developer ID), 6 (Tauri 2 with an accessibility gate), 7 (packaging), 8 (pinned build environment) and the hive-change table.
 - **Plan `20261216171142-5c47cf1c-forager` (Forager core) — must land first.** It supplies the workspace, service, window, local channel, hive client, state model, interface and accessibility tests, credential scan and release rules this plan extends. This plan's first task refactors core's Linux-specific code, so it starts after core's Milestone 3.
 - **An Apple Developer ID held by hivecommons — must exist before any macOS release (spec constraint).** It provides the Developer ID Application certificate and the notarization credentials, added as repository secrets by a person.
-- **hivecommons/hive — needs changes not yet in the design document's table.** These row-level notes are for the design owner to add, needed by this spec:
+- **hivecommons/hive — needs changes added to the design document's table during epic planning.** Needed by this spec:
   - **A signed macOS arm64 hivectl published as a versioned release asset with a checksum.** Forager bundles it, because hive ships hivectl only as a Linux binary inside its images. This must land before the macOS release.
   - **Claude Code login staging from the macOS Keychain into the contributor container**, access token only, as on Linux. hive stages `~/.claude/.credentials.json`, which Claude Code on macOS does not use. The spike confirms whether it is needed; if it is, it must land before the macOS release.
   - The existing row "hivectl relay start, stop, status and drain without a hive checkout" must also cover macOS container runtimes: Docker Desktop, podman machine and Lima. This is a note on that row, not a new one.
@@ -171,7 +171,7 @@ The app carries its own hivectl, so no terminal is needed. Behind this, core's L
 **Depends on:** none
 **Execution:** agent
 
-Introduce the platform interface and move core's Linux-specific pieces behind it as the Linux implementation, without changing behaviour. The pieces are the socket and settings locations, start at login, notifications and tool lookup. This gives macOS, and later Windows, one place to plug in.
+Create the platform interface if it does not exist yet (the Windows spec may have created it first) and move core's Linux-specific pieces behind it as the Linux implementation, without changing behaviour. The pieces are the socket and settings locations, start at login, notifications and tool lookup. This gives macOS, and later Windows, one place to plug in.
 
 *Technical detail:* [context.md#task-move-linux-specific-code-behind-a-platform-layer](./context.md#task-move-linux-specific-code-behind-a-platform-layer)
 
@@ -198,9 +198,9 @@ Write one proposal for each hive change macOS needs. The first is a signed macOS
 **Repo:** forager
 **Depends on:**
 - 78cf5e5d-9fd7-4950-891f-7cec9e4a08b2 — Write the macOS hive change proposals
-**Execution:** human — action outside the repo: filing issues in hivecommons/hive and asking the design owner to add the rows to the design document's table
+**Execution:** human — action outside the repo: filing issues in hivecommons/hive
 
-File each macOS proposal with hive, link the issue from the proposal, and ask the design owner to add the new rows to the design document's hive-change table.
+File each macOS proposal with hive, link the issue from the proposal. (The rows are already in the design document's hive-change table.)
 
 *Technical detail:* [context.md#task-file-the-macos-hive-change-proposals-with-hive](./context.md#task-file-the-macos-hive-change-proposals-with-hive)
 

@@ -20,7 +20,7 @@ All paths are in the `forager` repository unless prefixed with another repositor
 - Complexity: Low. Token estimate: ~15k. Agent strategy: single agent.
 
 ### Task: File the waiting-list proposal with hive
-- Person files `docs/hive-changes/tasks-waiting-on-contributor.md` as an issue or RFC in hivecommons/hive, adds the link at the top of the proposal, and asks the design document's owner to add the plan's row-level note (hivectl exposure, fake hub fixture, metric records) to the hive-change table through `spektacular design`.
+- Person files `docs/hive-changes/tasks-waiting-on-contributor.md` as an issue or RFC in hivecommons/hive, adds the link at the top of the proposal. The design table already carries the refinement.
 - Checked by: the proposal carries a hive issue link.
 
 ### Task: Waiting list in the state model and hive client

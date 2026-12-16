@@ -41,11 +41,11 @@ All paths are in the `forager` repository unless prefixed with another repositor
 - `docs/hive-changes/hivectl-macos-release.md` — new: signed, notarizable darwin/arm64 hivectl as a versioned release asset with SHA-256. Today hivectl is distributed only as a Linux binary extracted from images (`hive:src/docs/hivectl.md:42`, `bin/hivectl-bootstrap.sh`), and the tap has no hivectl formula (`homebrew-hive:README.md:85-91`). Fallback: none for terminal-free first run; if refused, STOP and ask.
 - `docs/hive-changes/claude-login-from-macos-keychain.md` — new: stage the access token only (no refresh token) from Claude Code's macOS Keychain item, as the Linux path does from `~/.claude/.credentials.json` (`hive:src/docs/contributor-relay.md:620-644`). First confirm on a Mac whether the file is absent; record the evidence in the proposal.
 - `docs/hive-changes/hivectl-relay-control.md` — core's proposal: add a "macOS runtimes" section covering Docker Desktop, podman machine and Lima (`hive:src/docs/contributor-relay.md:249,333-336`).
-- `docs/hive-changes/README.md` — index entries for the two new proposals, marked "needed by macOS" and "not yet in the design table".
+- `docs/hive-changes/README.md` — index entries for the two new proposals, marked "needed by macOS" and "added to the design table during epic planning".
 - Complexity: Low. Token estimate: ~20k. Agent strategy: single agent.
 
 ### Task: File the macOS hive change proposals with hive
-- Person files `docs/hive-changes/hivectl-macos-release.md` and, if confirmed, `docs/hive-changes/claude-login-from-macos-keychain.md` as issues in hivecommons/hive, adds each link at the top of the proposal, and asks the design owner to add the rows to `design:forager/decisions-and-research.md` ("Hive changes Forager depends on", needed by macOS) through `spektacular design`. Nobody edits that table by hand.
+- Person files `docs/hive-changes/hivectl-macos-release.md` and, if confirmed, `docs/hive-changes/claude-login-from-macos-keychain.md` as issues in hivecommons/hive, adds each link at the top of the proposal. The rows are already in the design document's table through `spektacular design`. Nobody edits that table by hand.
 - Checked by: each macOS proposal carries a hive issue link, and the design table lists the rows.
 
 ### Task: macOS platform implementation

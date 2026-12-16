@@ -19,7 +19,7 @@ All paths are files in the `forager` repository unless prefixed `hive:` (hivecom
 - `docs/hive-changes/quota-guard-several-relays.md` — new: per-profile `quota_reserve_pct` projected per hub and applied by the guard when soliciting that hub (reserve is relay-wide today: `hive:bin/contributor-relay.js:1132-1139,1480-1490`); on a shared pool, admit a further task while the reading minus in-flight reservations stays above the reserve instead of holding on any peer reservation (`pool_reserved`, `hive:bin/contributor-relay.js:1741-1749`; pool `:1196-1220`); tokens `hive_quota_reserve_v1`, `pool_concurrency_v1`. Fallbacks: highest reserve on the shared relay; one task at a time per pool.
 - `docs/hive-changes/fake-hub-fixture.md` — extend core's (and several hives') proposal: scriptable trust tier and `max_concurrent` per contributor with `concurrency_limit` refusals (`hive:src/docs/contributor-relay.md:428,899-920`), several `HIVE_SESSION` sessions from one contributor, scripted `fix-pr` rework offers.
 - `docs/hive-changes/README.md` — index entries for the new proposal and the extensions.
-- `docs/design/forager/decisions-and-research.md` — add the three rows given in plan.md's Dependencies through `spektacular design author`, never by hand.
+- `docs/design/forager/decisions-and-research.md` — no edit: this plan's rows were added to the hive-change table during epic planning.
 - Complexity: Medium. Token estimate: ~30k. Agent strategy: single agent.
 
 ### Task: File the hive change proposals with hive
@@ -28,7 +28,7 @@ All paths are files in the `forager` repository unless prefixed `hive:` (hivecom
 
 ### Task: Preferences, gate and hold reasons
 - `crates/forager-core/src/preferences.rs` — new: `Preferences`, `HiveOverride`, `WorkingHours`, `IdleRule`, `BatteryRule`, `effective(hive)`; validation (idle 1-240 minutes, default 3; reserve 0-95; time ranges on minutes).
-- `crates/forager-core/src/settings.rs` — add `preferences`, `overrides`, `relay_limit` (default 1, max 32 per `hive:src/docs/contributor-relay.md:675`); move core's quota reserve into `preferences.quota_reserve_pct` with a load-time migration; serde defaults so older files load.
+- `crates/forager-core/src/settings.rs` — add `preferences`, `overrides`, `relay_limit` (default 1, max 32 per `hive:src/docs/contributor-relay.md:675`); keep the global quota reserve in the per-tool `Budget` (spending-caps plan; until it lands, core's single reserve stands for Claude Code's subscription budget); `overrides[hive].quota_reserve_pct` applies to subscription budgets for that hive; serde defaults so older files load.
 - `crates/forager-core/src/service/gate.rs` — new: `gate(effective, Environment) -> Gate`; local time via a time-zone-aware library (system zone read at each evaluation); next-boundary computation for `resumes_at`; `Unmeasurable` holds.
 - `crates/forager-core/src/state.rs` — `JoinedHive.gate`, `JoinedHive.overridden`, `relay_limit`; `relays: Vec<RelayView>` if the Advanced View plan has not added it.
 - `crates/forager-core/src/reason.rs` — `OutsideWorkingHours`, `WaitingForIdle`, `OnBattery`, `IdleUnmeasurable`, `PowerUnmeasurable`, `RelayLimitReached`, `WaitingForTierSlot`, `HeldForOtherHive`, with plain text; precedence helper.
@@ -121,7 +121,7 @@ All paths are files in the `forager` repository unless prefixed `hive:` (hivecom
 
 ## Migration Notes
 
-Forager's settings gain `preferences`, `overrides` and `relay_limit`; core's quota reserve moves into `preferences.quota_reserve_pct` when the file is loaded, and the defaults (always working, idle and battery rules off, relay limit 1) keep core's behaviour until the contributor changes them. The protocol version rises, so window and service from different builds refuse each other. Hive's profiles are never migrated by Forager; relays already defined with hive's tools appear as they are.
+Forager's settings gain `preferences`, `overrides` and `relay_limit`; the global quota reserve stays in the per-tool `Budget` (core's single reserve until spending caps lands), and the defaults (always working, idle and battery rules off, relay limit 1) keep core's behaviour until the contributor changes them. The protocol version rises, so window and service from different builds refuse each other. Hive's profiles are never migrated by Forager; relays already defined with hive's tools appear as they are.
 
 ## Performance Considerations
 

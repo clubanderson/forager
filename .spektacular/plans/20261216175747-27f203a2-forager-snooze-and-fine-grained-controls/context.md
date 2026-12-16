@@ -20,7 +20,7 @@ All paths are files in the `forager` repository unless prefixed `hive:` (hivecom
 - `docs/hive-changes/park-paused-tasks.md` — new: a relay serving several hives (one main session, `hive:src/docs/contributor-relay.md:1104`) keeps taking work from its other hives while one task is paused, in a separate session like a parallel fix; on resume the paused task continues in its own session within tier limits (`:899-920`); token `park_paused_v1`. Fallback: hold the whole shared relay with `HeldForOtherHive`.
 - `docs/hive-changes/fake-hub-fixture.md` — extend: scriptable clock for leases and holds, configurable maximum hold per hive, parallel `fix-pr` sessions (`spawn` mode).
 - `docs/hive-changes/README.md` — index entries for the new proposal and the extensions.
-- `docs/design/forager/decisions-and-research.md` — add the two rows given in plan.md's Dependencies through `spektacular design author`, never by hand.
+- `docs/design/forager/decisions-and-research.md` — no edit: this plan's rows were added to the hive-change table during epic planning.
 - Complexity: Medium. Token estimate: ~30k. Agent strategy: single agent.
 
 ### Task: File the hive change proposals with hive

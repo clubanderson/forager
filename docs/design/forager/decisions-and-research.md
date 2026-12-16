@@ -78,7 +78,7 @@ Options: freeze in place; finish the current task; hand the task back at once.
 
 Chosen: two verbs, as in BOINC. "No new tasks" lets the current task finish and takes nothing new. Pause (and later Snooze) freezes the task and tells the hive it is paused; the hive keeps it for up to its own maximum hold, proposed at 60 minutes by default and raisable by an operator up to the 4-hour backstop. Forager hands the task back about 5 minutes before that limit; against a hive without the paused state, before the 30-minute lease ends (about 25 minutes). A snooze longer than the hold hands the task back and the snooze continues. Closing the window never stops work; quitting asks whether to finish the current task first or hand it back now.
 
-Why: freezing loses no work, a hold limit keeps an issue from being blocked for everyone else, and the hand-back keeps tasks from getting stuck. Snooze waits for a later spec because it is only safe once hive can hold a paused task for at least 65 minutes (an hour plus the hand-back margin); snooze freezes the task like pause, and the same task continues when the hour ends.
+Why: freezing loses no work, a hold limit keeps an issue from being blocked for everyone else, and the hand-back keeps tasks from getting stuck. Snooze waits for a later spec because it is only safe once hive can hold a paused task for at least 65 minutes (an hour plus the hand-back margin); snooze freezes the task like pause, and the same task continues when the hour ends. Hive keeps its proposed 60-minute default; it is asked to allow holds of 65 minutes or more and to advertise each hive's effective hold, and on a hive with a shorter hold a snooze hands the task back and carries on.
 
 Open: whether the AI provider's connection survives a long freeze, so the agent may need to retry on resume; untested.
 
@@ -148,27 +148,41 @@ Chosen: Claude Code only in the first spec; Codex, Gemini, Kiro and agy later, b
 
 ## Hive changes Forager depends on
 
-"Needed by" names the spec in the Forager epic that first needs the change.
+"Needed by" names the spec in the Forager epic that first needs the change. Each change is written up as a proposal under `docs/hive-changes/` in the forager repository and filed with hivecommons/hive by a person; until it lands, Forager uses the fallback its plan states, and a change with no fallback keeps the feature switched off.
 
 | Change | Why Forager needs it | Needed by |
 | --- | --- | --- |
-| hivectl relay start, stop, status and drain without a hive checkout, with versioned machine-readable output | Forager drives relays only through hivectl | Forager core |
-| Machine-readable output from hivectl commands that change things; relays in its listings; a version and capabilities command | Reliable control and version checks | Forager core |
+| hivectl relay start, stop, pause, resume, drain, hand-back and status without a hive checkout, with versioned machine-readable output; launching works with podman and docker on Linux, Docker Desktop, podman machine and Lima on macOS, and Docker Desktop or Podman on Windows | Forager drives relays only through hivectl | Forager core (other platforms: macOS, Windows) |
+| Machine-readable output from hivectl commands that change things (including `hives repos`, `remove`, `disable`/`enable`, shares and `strategy`), relays in its listings, `hives audit --json`, and a version and capabilities command | Reliable control, history and version checks | Forager core |
 | A "paused" task state that keeps the lease up to a hive-set maximum hold | Pause without losing or stranding work | Forager core (fallback: hand back by about 25 minutes) |
 | An explicit message to hand a running task back | Quit and long pauses release work at once | Forager core |
-| The relay telling the hive about an expired login | The hive stops counting on a stalled contributor | Forager core |
+| The relay telling the hive about an expired login, detected for every supported AI tool and reported in its machine-readable status | The hive stops counting on a stalled contributor; Forager can say which login expired | Forager core (Claude Code); more AI tools (the others) |
 | Holding work by default when no quota reading is available | "When unsure, stop" | Forager core |
 | A hivectl input for a GitHub sign-in made by Forager | Sign-in without the GitHub CLI | Forager core |
 | A profiles schema policy so older tools never drop newer fields | Safe sharing with the CLI and terminal UI | Forager core |
-| Hive's fake hub and a fake AI tool as a supported, versioned test fixture | End-to-end tests without a live hive or AI quota | Forager core |
-| AI tool sign-in from inside the contributor container with a browser link, if not already possible | Terminal-free AI tool sign-in | Forager core (Claude Code); more AI tools (the others) |
+| Hive's fake hub and a fake AI tool as a supported, versioned test fixture; later specs extend it (two hives with repositories, scripted costs, waiting items, statistics, a scriptable clock, and the fake tool answering as each AI tool) | End-to-end tests without a live hive or AI quota | Forager core (extensions: each later spec) |
+| AI tool sign-in from inside the contributor container with a browser link, and a hivectl command reporting each tool's sign-in state and whether it is a subscription or API-key login | Terminal-free AI tool sign-in; never running an unmeasured budget | Forager core (Claude Code); more AI tools (the others) |
 | A short description of each hive, and how much open work it has, in the hub's listing | Choosing a hive to join | Forager core |
 | Hive recording which client a contributor registered through | Measuring how many contributors join through Forager | Forager core |
-| A maximum hold for paused tasks of at least 65 minutes | A one-hour snooze must not force a hand-back, since Forager hands back about 5 minutes early | Snooze and fine-grained controls |
-| Statistics readable with contributor credentials | The statistics view | Advanced View and statistics |
-| Hive telling a contributor which of their tasks are waiting on them, and for what | Task-needs-you notifications | Task-needs-you notifications |
-| Hive showing the contributor each task's cost | Spending caps | Spending caps and local models |
-| hivectl on Windows (its file locking and signalling are Unix-only today) | Windows support | Windows |
+| Per-hive share numbers on profiles and a `shares` relay strategy, advertised as a capability by both hivectl and the relay | Sharing work between hives by the contributor's numbers | Several hives |
+| A reversible, runtime-only "no new tasks" on a running relay, relay-wide and per hive, that also refuses rework | Working-hours, idle and battery holds without touching shared profiles | Working hours and relay limits |
+| A per-hive quota reserve applied by the relay's guard, and several concurrent tasks on one shared quota pool while the reading stays above the reserve | Per-hive reserve overrides; several relays on one AI account without overspending | Working hours and relay limits |
+| `hivectl hives relay edit` with machine-readable output | Changing a named relay's model and effort without the terminal UI | Working hours and relay limits |
+| Hive allows a maximum hold for paused tasks of 65 minutes or more and advertises each hive's effective hold (core's proposed default stays 60) | A one-hour snooze must not force a hand-back, since Forager hands back about 5 minutes early | Snooze and fine-grained controls |
+| Relay pause, resume, hand-back and "no new tasks" addressed to one task (including a parallel rework session), and relay status listing every task a relay holds | Pausing, snoozing or resuming one task while the relay's other work continues | Snooze and fine-grained controls |
+| A relay serving several hives keeps taking work from its other hives while one of its tasks is paused ("park"), and resumes that task in its own session | Pausing or snoozing one hive while the other hives on the shared relay keep working | Snooze and fine-grained controls |
+| Contributor statistics readable with the registration token through `hivectl hives stats`: pull requests opened and merged, tier with the next tier's requirement, and standing | The statistics view | Advanced View and statistics |
+| Hive telling a contributor, through a hivectl command with versioned output, which of their tasks are waiting on them: stable id, kind (question or review), what is needed, GitHub link, repository, number and when the wait began, dropped once answered; hive keeps when each wait began and was answered | Task-needs-you notifications and their 24-hour metric | Task-needs-you notifications |
+| Each finished task's cost in USD, or "unknown" with hive's reason, on the terminal rows of `hivectl hives audit --json` | Spending caps | Spending caps and local models |
+| A hivectl input giving a named relay a model server on the contributor's machine, reached from the container without host networking | Local models | Spending caps and local models |
+| A budget declaration for a relay, so pay-per-use and local-model relays are not held by "hold when no quota reading is available" | Running relays whose budget Forager measures itself | Spending caps and local models |
+| A one-task permit: hivectl exposes the relay's `HIVE_MAX_NEW_TASKS` and can let a running relay take one more task | A spending cap cannot be overrun by the next task starting | Spending caps and local models (fallback: close the gate on assignment) |
+| Gemini CLI as a relay backend, installed in the contributor image | Contributing with Gemini | More AI tools |
+| Kiro running in the contributor container, with its sign-in there and a quota reading from a `kiro-cli` login | Contributing with Kiro inside a container | More AI tools |
+| Checkout-free hivectl commands to run the backend check and to set a relay's AI tool, model and effort | Choosing and checking tools without the terminal UI | More AI tools |
+| A signed macOS arm64 hivectl published as a versioned release asset with a checksum | Forager on macOS bundles hivectl | macOS |
+| Staging Claude Code's login (access token only) from the macOS Keychain, if confirmed | Claude Code on macOS keeps its login in the Keychain, not in a file | macOS |
+| hivectl on Windows: file locking and signals, relay commands with Docker Desktop or Podman and Windows paths, owner-only ACLs for secret files (NTFS ignores POSIX modes), and a signed Windows hivectl in hive's releases | Windows support | Windows |
 
 ## Open questions
 

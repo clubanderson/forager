@@ -150,7 +150,7 @@ Extend core's pinned Linux build image to cross-build Forager for Windows x64: t
 - 9d03169b-83c2-4313-975d-89c7872fd3c3 — Windows build from the pinned image
 **Execution:** agent
 
-Move core's operating-system pieces behind one platform interface and add the Windows implementation: an owner-only named pipe for the local channel, the token and data files in local app-data, single instance, start at sign-in, and toast notifications. On sign-out or shutdown the service runs core's quit with "hand back now", so a task is never left held.
+Create the platform interface if it does not exist yet (the macOS spec may have created it first), moving core's operating-system pieces behind it, and add the Windows implementation: an owner-only named pipe for the local channel, the token and data files in local app-data, single instance, start at sign-in, and toast notifications. On sign-out or shutdown the service runs core's quit with "hand back now", so a task is never left held.
 
 *Technical detail:* [context.md#task-windows-platform-layer](./context.md#task-windows-platform-layer)
 

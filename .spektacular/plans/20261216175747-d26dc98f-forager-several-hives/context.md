@@ -19,7 +19,7 @@ All paths are files in the `forager` repository unless prefixed `hive:` (hivecom
 - `docs/hive-changes/hivectl-json-and-capabilities.md` — extend core's proposal: JSON results for `hives repos`, `hives remove`, `hives disable|enable`, `hives set --share`, `hives strategy`; `hives list -o json` includes selection summary and share.
 - `docs/hive-changes/fake-hub-fixture.md` — extend core's proposal: two hives behind one `GET /api/hives`, each with `/api/contribute/repositories`, `/api/contribute/status` open work, `repo_scope_v1` and `task_declined` handling (`hive:bin/contributor-relay.js:2360-2389`).
 - `docs/hive-changes/README.md` — index entry for the share proposal.
-- `docs/design/forager/decisions-and-research.md` — add the "Several hives" share row through `spektacular design author`, never by hand.
+- `docs/design/forager/decisions-and-research.md` — no edit: this plan's rows were added to the hive-change table during epic planning.
 - Complexity: Low. Token estimate: ~20k. Agent strategy: single agent.
 
 ### Task: File the share proposal with hive

@@ -154,7 +154,7 @@ Manual reviews:
 **Depends on:** none
 **Execution:** agent
 
-Write one proposal per hive gap this plan's Dependencies lists for the four tools, in core's proposal format: each gives the contract Forager relies on, why, and Forager's fallback (the tool is shown as unavailable). Extend core's sign-in-in-container and fake-fixture proposals to name every tool, and add the new rows to the design document's hive-change table through Spektacular's design workflow.
+Write one proposal per hive gap this plan's Dependencies lists for the four tools, in core's proposal format: each gives the contract Forager relies on, why, and Forager's fallback (the tool is shown as unavailable). Extend core's sign-in-in-container and fake-fixture proposals to name every tool. The new rows are already in the design document's hive-change table.
 
 *Technical detail:* [context.md#task-write-the-hive-change-proposals-for-more-ai-tools](./context.md#task-write-the-hive-change-proposals-for-more-ai-tools)
 

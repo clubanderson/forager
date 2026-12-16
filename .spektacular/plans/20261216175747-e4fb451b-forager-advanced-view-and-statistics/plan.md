@@ -71,7 +71,7 @@ All types extend Forager core's (`ForagerState`, `Reason`, `Capabilities`, the l
                tier?: TierView{ name, allows: [text], next?: NextTier{ name, requirement: text, progress?: (done, needed) } },
                standing?: (rank, of) , missing: [figure] }
   ```
-- **Local protocol additions** — request and reply messages; the protocol's minor version rises so an older window is told plainly.
+- **Local protocol additions** — request and reply messages; the protocol version (one whole number) rises by one so an older window is told plainly.
   ```
   Command: GetEventLog{since?, before?, limit} | GetRecentTasks{limit} | GetStatistics{hive, refresh: bool}
          | SetView{Simple|Advanced}

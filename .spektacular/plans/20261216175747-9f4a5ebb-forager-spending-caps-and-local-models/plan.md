@@ -95,7 +95,7 @@ All types extend Forager core's plan (`ForagerState`, `Reason`, `Capabilities`, 
 - **Design documents this plan was built on:** `forager/decisions-and-research.md` from the `design` design source — decision 4 (a budget per AI tool by how it is paid for; caps checked between tasks; local models only where model rules accept them), decisions 1, 2, 8 and 9, and the hive-change table.
 - **Forager core plan `20261216171142-5c47cf1c-forager` (must land first).** It provides the service, window, state model, reasons, hive client (`check_model`, relay start, drain and resume), settings, Simple View, Flatpak and the end-to-end suite against hive's fake hub. This plan changes core's quota reserve into a per-tool budget and extends the rest. No other spec in the epic is needed; working hours and idle rules, which also limit local models, come from `20261216175747-75bced83-forager-working-hours-and-relay-limits` when it lands.
 - **hivecommons/hive — the existing design-table row "Hive showing the contributor each task's cost" (needed by this spec).** The contract Forager needs: each finished task's cost in US dollars, or "unknown" with hive's reason, in hivectl's versioned machine-readable relay output, available as soon as the task ends, using the contributor's own credentials. Hive's published fake hub must report a scripted cost too. Without it, pay per use is not offered.
-- **hivecommons/hive — row-level notes for changes not yet in the design document's table** (needed by "Spending caps and local models"; to be added to the table through the design workflow, not by this plan):
+- **hivecommons/hive — row-level notes for changes added to the design document's table during epic planning** (needed by "Spending caps and local models"; to be added to the table through the design workflow, not by this plan):
     - *A hivectl input to give a named relay a model server on the contributor's machine, which the relay reaches from its container without host networking.* Local models need it, because today only hive's terminal setup recipe sets the endpoint, and pi and omp use host networking. There is no fallback: local models are not offered without it.
     - *A budget declaration for a relay, so a pay-per-use relay that Forager caps, or a local-model relay, is not held for lacking a quota reading.* Core's change "Holding work by default when no quota reading is available" would otherwise stall both. Fallback: none for local models; a pay-per-use tool with a hive quota reading (such as a codex API key) works without it.
     - *A one-task permit: hivectl exposing the relay's existing new-task cap (`HIVE_MAX_NEW_TASKS`) on start and letting a running relay take one more task.* Fallback: Forager closes the gate with "no new tasks" as soon as a task is assigned.
@@ -158,7 +158,7 @@ Add proposals to the hive-change set core starts. They cover each task's cost sh
 
 **Acceptance criteria**:
 - [ ] Every hive change in this plan's Dependencies has a proposal with its contract and fallback, which can be filed as it stands.
-- [ ] The proposals index marks the three changes not yet in the design document's table, so they can be added to it.
+- [ ] The proposals index marks the three changes added to the design document's table during epic planning, so they can be added to it.
 
 #### - [ ] Task: File the spending and local-model hive proposals with hive
 **Id:** 14ceedfb-7159-49cf-9489-9f47c3f04b5d
@@ -312,7 +312,7 @@ Add the local-model part of the budget screen, with the server address, the mode
 
 ## Out of Scope
 
-- Implementing the hive changes themselves: this plan writes the proposals, and hive's maintainers implement them in hivecommons/hive. Adding the three new rows to the design document's hive-change table is left to the design workflow.
+- Implementing the hive changes themselves: this plan writes the proposals, and hive's maintainers implement them in hivecommons/hive. (The three new rows were added to the design document's hive-change table during epic planning.)
 - A hard stop that ends a running task when a cap is reached: the design leaves this optional and for later, so caps are checked between tasks only.
 - Predicting a task's cost before admitting it, and spending caps in currencies other than US dollars.
 - Counting spending made outside Forager with the same key, or reading a provider's billing account.
