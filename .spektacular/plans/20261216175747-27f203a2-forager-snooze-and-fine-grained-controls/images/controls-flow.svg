@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" font-family="sans-serif" font-size="14">
+  <rect width="1000" height="720" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+  </defs>
+  <g stroke="#222" stroke-width="2" fill="#ffffff">
+    <!-- inputs -->
+    <rect x="30" y="30" width="280" height="70" rx="8"/>
+    <rect x="360" y="30" width="280" height="70" rx="8"/>
+    <rect x="690" y="30" width="280" height="70" rx="8"/>
+    <!-- resolve -->
+    <rect x="250" y="150" width="500" height="70" rx="8"/>
+    <!-- decision freeze -->
+    <polygon points="500,260 640,320 500,380 360,320"/>
+    <!-- freeze path -->
+    <rect x="30" y="420" width="300" height="80" rx="8"/>
+    <polygon points="180,540 320,595 180,650 40,595"/>
+    <!-- no-new-tasks path -->
+    <rect x="370" y="420" width="260" height="80" rx="8"/>
+    <rect x="680" y="420" width="290" height="80" rx="8"/>
+    <rect x="370" y="560" width="600" height="70" rx="8"/>
+  </g>
+  <g fill="#111" text-anchor="middle">
+    <text x="170" y="60" font-weight="bold">Contributor controls</text>
+    <text x="170" y="82">Pause, Snooze, No new tasks, Resume</text>
+    <text x="500" y="60" font-weight="bold">Scope</text>
+    <text x="500" y="82">everything, one hive, one relay, one task</text>
+    <text x="830" y="60" font-weight="bold">Working-hours gate</text>
+    <text x="830" y="82">hours, idle, battery (per hive)</text>
+    <text x="500" y="180" font-weight="bold">Service resolves, for every task and relay</text>
+    <text x="500" y="202">strongest hold wins: pause, snooze, no new tasks, gate</text>
+    <text x="500" y="315">Task under pause</text>
+    <text x="500" y="334">or snooze?</text>
+    <text x="180" y="452" font-weight="bold">Freeze the task (hivectl)</text>
+    <text x="180" y="474">start its hold timer; snooze</text>
+    <text x="180" y="492">also sets a one-hour wake-up</text>
+    <text x="180" y="590">Hold ends before</text>
+    <text x="180" y="608">the hour is up?</text>
+    <text x="500" y="452" font-weight="bold">No new tasks</text>
+    <text x="500" y="474">relay-wide, or per hive on</text>
+    <text x="500" y="492">the shared relay (no rework)</text>
+    <text x="825" y="452" font-weight="bold">Missing hive support?</text>
+    <text x="825" y="474">act on the whole relay,</text>
+    <text x="825" y="492">reason names the hive</text>
+    <text x="670" y="590" font-weight="bold">Hour ends or Resume: unfreeze, same task continues</text>
+    <text x="670" y="612">then take new work again if no other hold applies</text>
+  </g>
+  <g stroke="#222" stroke-width="2" fill="none" marker-end="url(#a)">
+    <line x1="170" y1="100" x2="330" y2="150"/>
+    <line x1="500" y1="100" x2="500" y2="150"/>
+    <line x1="830" y1="100" x2="670" y2="150"/>
+    <line x1="500" y1="220" x2="500" y2="260"/>
+    <line x1="360" y1="320" x2="180" y2="420"/>
+    <line x1="500" y1="380" x2="500" y2="420"/>
+    <line x1="630" y1="460" x2="680" y2="460"/>
+    <line x1="180" y1="500" x2="180" y2="540"/>
+    <line x1="320" y1="595" x2="370" y2="595"/>
+    <line x1="180" y1="650" x2="180" y2="690" />
+  </g>
+  <g fill="#111" font-size="13">
+    <text x="240" y="370">yes</text>
+    <text x="510" y="405">always</text>
+    <text x="330" y="585">no</text>
+    <text x="195" y="680">yes: hand back ~5 min before the limit, snooze continues</text>
+  </g>
+</svg>

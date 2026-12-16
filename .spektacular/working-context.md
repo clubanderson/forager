@@ -127,3 +127,4 @@ Running/administering a hive; replacing hivectl/relay; changing hive scheduling;
 - DONE windows (summary saved). CROSS-PLAN: macOS AND Windows both plan the core->Platform refactor task (duplicate) -> settle at step 6.
 - DONE working-hours (summary saved). CONFLICT: quota reserve location — working-hours `preferences.quota_reserve_pct` vs spending-caps per-tool Budget (SetBudget). Starting snooze child.
 - snooze child launched (span 5db18be1..7ed8ab1abe3f519a). After it: step 6 (settle cross-plan disagreements w/ user), write epic summary sections, epic order, step 7 review, then write epic handover file (name forager-epic-remaining-specs).
+- DONE snooze. ALL 9 PLANNED. Now step 6: present 5 cross-plan items to user (protocol version rule; design-table row ownership; duplicate Platform refactor macOS/Windows; quota reserve location working-hours vs spending-caps Budget; snooze 65-min reading).
