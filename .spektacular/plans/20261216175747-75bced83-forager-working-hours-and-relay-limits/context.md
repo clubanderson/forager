@@ -1,3 +1,17 @@
+---
+created_date: "2026-12-16"
+document_status: final
+closed_date: "2026-12-16"
+---
+
+# Context: 20261216175747-75bced83-forager-working-hours-and-relay-limits
+
+## Current State Analysis
+
+The forager repository holds no code yet; Forager core (plan `20261216171142-5c47cf1c-forager`) and several hives (plan `20261216175747-d26dc98f-forager-several-hives`) define what this plan extends: a Rust workspace with `crates/forager-core` (state, reasons, protocol, settings, hive client, service with pure policy rules), the Tauri app in `src-tauri`, a framework-free interface in `ui/`, interface tests in `tests/ui/`, end-to-end tests in `tests/e2e/` against hive's fake hub, the Flatpak manifest and permissions document, and hive change proposals in `docs/hive-changes/`. Those plans run one shared relay for all joined hives with one quota reserve and no schedule. Hive v6 already offers named relays on a hive with their own backend, model and effort (`hive:src/pkg/hivectl/relays.go:19-180`, `hive:src/docs/contributor-relay.md:1308-1346`), per-instance records (`:1165-1195`), session labels with trust-tier concurrency limits (`:899-920`) and an opt-in shared quota pool that serialises its relays (`hive:bin/contributor-relay.js:1196-1220,1741-1749`). It has no runtime "no new tasks" toggle, no per-hive reserve (`hive:bin/contributor-relay.js:1132`) and no hivectl command to edit a relay (`hive:src/pkg/tui/hives_relays.go:408`).
+
+## Per-Task Technical Notes
+
 All paths are files in the `forager` repository unless prefixed `hive:` (hivecommons/hive branch v6, read-only reference). File names follow core's and several hives' context documents; where their implementation chose different names, follow theirs.
 
 ### Task: Write the hive change proposals
@@ -79,3 +93,36 @@ All paths are files in the `forager` repository unless prefixed `hive:` (hivecom
 - `tests/e2e/support/` — assertion over the fake hub's records: no assignment or rework accepted under a hold.
 - `.github/workflows/ci.yml`, `.github/workflows/compat.yml` — include the scenarios.
 - Complexity: High. Token estimate: ~50k. Agent strategy: parallel scenario authoring, sequential CI integration.
+
+## Testing Strategy
+
+- Preferences, gate and hold reasons: table tests in `crates/forager-core/tests/gate.rs` and `preferences.rs` (hours incl. cross-midnight and daylight-saving days, idle threshold, battery, each override field on one of two hives, unmeasurable sources, reason precedence, settings migration).
+- Idle and power sources: recorded D-Bus replies and missing services in `crates/forager-core/tests/env.rs`; release build checked to exclude the `test-env` feature.
+- Apply the gate, per-hive overrides and several relays: service tests against the fake hive client (holds applied on input change, running task never stopped, every capability fallback stricter, relay limit and lowering it, Pause/No new tasks/Quit on every relay, leave drops overrides) and recorded hivectl fixtures (named relays, older hivectl, tier waits).
+- Preferences screen and relays UI: interface tests in `tests/ui/` with keyboard traversal, automated accessibility check and announcements.
+- End-to-end scenarios: `tests/e2e/` against hive's fake hub with the scripted environment on every pull request, each asserting from the fake hub's records that no task or rework started under a hold; the same scenarios in the scheduled compatibility run.
+- Manual items (idle and battery on the three reference desktops, Orca and keyboard pass over the new screens, wording review, review of the two new Flatpak permissions, user studies) go to the implementation test plan, as plan.md's Testing Approach lists.
+
+## Project References
+
+- Spec: `20261216175747-75bced83-forager-working-hours-and-relay-limits`, spec 3 of epic `20261216171142-5c47cf1c-forager`.
+- Plans built on: `20261216171142-5c47cf1c-forager` (Forager core), `20261216175747-d26dc98f-forager-several-hives`; shares `relays: [RelayView]` with `20261216175747-e4fb451b-forager-advanced-view-and-statistics`.
+- Design: `forager/decisions-and-research.md` from the `design` design source (`docs/design/` in the forager repo).
+- Knowledge (repo tier, store `forager`): `gotchas/hive-relay-spending-gaps.md`, `gotchas/hive-relays-share-quota-and-tier-limits.md` (written during this plan's discovery), `gotchas/hive-unknown-commons-strategy.md`.
+- Repo roots: `forager` at the project root (only registered repo). Reference repository read via a shallow clone: hivecommons/hive branch v6.
+
+## Token Management Strategy
+
+| Tier | Token Budget | Agent Strategy |
+|------|-------------|----------------|
+| Low | ~10k | Single agent, sequential |
+| Medium | ~25k | 2-3 parallel agents |
+| High | ~50k+ | Parallel analysis, sequential integration |
+
+## Migration Notes
+
+Forager's settings gain `preferences`, `overrides` and `relay_limit`; core's quota reserve moves into `preferences.quota_reserve_pct` when the file is loaded, and the defaults (always working, idle and battery rules off, relay limit 1) keep core's behaviour until the contributor changes them. The protocol version rises, so window and service from different builds refuse each other. Hive's profiles are never migrated by Forager; relays already defined with hive's tools appear as they are.
+
+## Performance Considerations
+
+The service stays light while idle: idle and power are watched through D-Bus signals, working hours through a timer to the next boundary, with only a 15-second safety re-evaluation; hivectl is called only when a gate changes. A hold must reach the relay before it next asks for work, so gate changes are applied at once rather than batched.
