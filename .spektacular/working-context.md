@@ -102,3 +102,13 @@ Running/administering a hive; replacing hivectl/relay; changing hive scheduling;
 - Plan documents written to store (plan, context, research); work dir removed; at walkthrough step awaiting user sign-off.
 - HANDOFF: plan approved+final. Handover file .hive/outbound/publish-20261216171142-5c47cf1c-forager.json (kind rfc, 19 tasks t1-t19, no labels: publish.github.labels not configured). Size: body 20618 + plan 16285 = 36903 B. Knowledge gotcha written: repo/forager gotchas/epic-and-first-spec-share-a-name.md. User to use hive "Publish spec…" action.
 - User asked: publish all URLs to associated research/plans/etc. Added "Associated documents" section to rfc.body linking spec, design doc, plan/context/research, 3 plan images, epic, 9 later specs, knowledge gotcha (all verified to exist in git). New size: body 23168 + plan 16285 = 39453 B.
+
+## CHECKPOINT (user waiting for hive upgrade) — resume here
+- DONE: core RFC published by user (handover .hive/outbound/publish-20261216171142-5c47cf1c-forager.json: core spec + 19 tasks + "Associated documents" links; 39,453 B).
+- USER GOAL: "everything filed so hive can pick it up without me having to come back here."
+- PROPOSED, NOT YET APPROVED (awaiting user go-ahead after upgrade):
+  1. Plan the remaining 9 specs with spek-plan-epic (orchestrated agents, dependency order); present ONE combined summary for approval; size-check each.
+  2. Write ONE more handover: epic RFC named e.g. `forager-epic-remaining-specs` (distinct marker name/artifact to avoid clash with the core RFC's name=20261216171142-5c47cf1c-forager), `children` = 9 specs (scope + acceptance summary + links to spec & plan), `blocked_by` mirrors deps; bodies say "starts after Forager core lands".
+  3. User clicks Publish spec… once.
+- Caveats told to user: human tasks still wait for a person (core t5/t11/t19, likely Apple Developer ID, hivectl Windows); hive changes go through hivecommons/hive approval; unverified whether hive accepts a second handover from the session.
+- Recommended next spec order if one at a time: Several hives -> Working hours/relay limits -> Snooze; hold platform/later specs until core gates t2 (Flatpak spike) and t3 (Orca) pass.
