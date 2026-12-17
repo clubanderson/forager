@@ -1,0 +1,79 @@
+/* Simple View: the running task and the service's mode */
+
+.mode {
+  display: inline-block;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid currentColor;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+/* Each mode differs in border style and mark as well as colour. */
+.mode::before {
+  margin-inline-end: 0.5rem;
+}
+
+.mode[data-mode="Working"] {
+  color: #166534;
+}
+.mode[data-mode="Working"]::before {
+  content: "\25B6";
+}
+
+.mode[data-mode="Paused"] {
+  color: #92400e;
+  border-style: dashed;
+}
+.mode[data-mode="Paused"]::before {
+  content: "\23F8";
+}
+
+.mode[data-mode="Idle"] {
+  color: var(--muted-color, #666);
+  border-style: dotted;
+}
+.mode[data-mode="Idle"]::before {
+  content: "\25CB";
+}
+
+.mode[data-mode="NeedsAttention"] {
+  color: #b91c1c;
+  border-style: double;
+  border-width: 4px;
+}
+.mode[data-mode="NeedsAttention"]::before {
+  content: "\26A0";
+}
+
+.hint {
+  color: var(--muted-color, #666);
+}
+
+.task {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+}
+
+.task dt {
+  font-weight: 600;
+}
+
+.task dd {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid Highlight;
+  outline-offset: 2px;
+}

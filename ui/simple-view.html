@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Forager — Simple View</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./simple-view.css">
+  </head>
+  <body>
+    <main class="simple-view">
+      <h1>Forager</h1>
+      <p id="mode" class="mode" data-mode="Idle"><span id="mode-label">Idle</span></p>
+      <p id="mode-reason" class="hint"></p>
+
+      <dl id="task" class="task" hidden>
+        <dt>Hive</dt>
+        <dd id="task-hive"></dd>
+        <dt>Repository</dt>
+        <dd id="task-repository"></dd>
+        <dt>Issue or pull request</dt>
+        <dd id="task-item"></dd>
+        <dt>Elapsed time</dt>
+        <dd id="task-elapsed"></dd>
+        <dt>Progress</dt>
+        <dd id="task-progress"></dd>
+      </dl>
+
+      <p id="announce" class="visually-hidden" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="./simple-view.js"></script>
+  </body>
+</html>
