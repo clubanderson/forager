@@ -58,9 +58,37 @@ pub async fn watch_state(app_handle: tauri::AppHandle) {
 /// Run the service in --service mode (background process).
 pub fn run_service(app_handle: tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     use tracing_subscriber::{EnvFilter, fmt};
+
+    // The window process spawns the service with null stdio (nothing would
+    // read the pipes), so stderr here is /dev/null and every line written
+    // to it is lost. The service instead writes to a rotating file it owns
+    // under the XDG state dir — one file per day, the last week kept — so
+    // a contributor reporting trouble has a local trail to read. The guard
+    // flushes the non-blocking writer; it must outlive every log line, so
+    // it is held for the whole run.
+    let log_dir = service_log_dir();
+    let (writer, _log_guard) = match tracing_appender::rolling::Builder::new()
+        .rotation(tracing_appender::rolling::Rotation::DAILY)
+        .filename_prefix("service.log")
+        .max_log_files(7)
+        .build(&log_dir)
+    {
+        Ok(appender) => tracing_appender::non_blocking(appender),
+        Err(e) => {
+            // Logging must never keep the service from starting. stderr is
+            // still a null sink in service mode, but the fallback keeps the
+            // subscriber installed for runs where it is not (a service
+            // started by hand while debugging).
+            eprintln!(
+                "forager: cannot open the service log in {}: {e}; logging to stderr",
+                log_dir.display()
+            );
+            tracing_appender::non_blocking(std::io::stderr())
+        }
+    };
     fmt()
         .with_env_filter(EnvFilter::new("forager=info,tauri=warn"))
-        .with_writer(std::io::stderr)
+        .with_writer(writer)
         .init();
 
     info!("Starting Forager background service");
@@ -112,4 +140,30 @@ pub fn run_service(app_handle: tauri::AppHandle) -> Result<(), Box<dyn std::erro
     })?;
 
     Ok(())
+}
+
+/// Where the service's rotating log lives: the XDG state dir, which holds
+/// state that survives a reboot like the service's own logs should,
+/// falling back to the data dir on desktops that report no state dir.
+fn service_log_dir() -> std::path::PathBuf {
+    dirs::state_dir()
+        .or_else(dirs::data_dir)
+        .unwrap_or_else(std::env::temp_dir)
+        .join("forager")
+        .join("logs")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::service_log_dir;
+
+    #[test]
+    fn log_dir_is_scoped_to_forager_logs() {
+        let dir = service_log_dir();
+        assert!(
+            dir.ends_with(std::path::Path::new("forager/logs")),
+            "unexpected log dir: {}",
+            dir.display()
+        );
+    }
 }

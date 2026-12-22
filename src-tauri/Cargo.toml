@@ -20,6 +20,9 @@ tauri-plugin-single-instance = "2"
 tokio = { version = "1", features = ["rt", "macros", "fs", "process", "sync", "time", "signal", "io-util", "rt-multi-thread"] }
 anyhow = "1"
 tracing = "0.1"
+# The service writes its logs to a rotating file it owns: its stdio is
+# nulled by the window process that spawns it.
+tracing-appender = "0.2"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 dirs = "5"
 serde = { version = "1", features = ["derive"] }

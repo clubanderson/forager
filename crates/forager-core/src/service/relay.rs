@@ -374,9 +374,12 @@ impl Relay {
     }
 }
 
-/// forager-core has no logger; the service logs what reaches it.
+/// Relay-path warnings nothing else surfaces. The service installs the
+/// subscriber that persists them (its rotating log file, see `run_service`
+/// in the Tauri app); without one they vanish rather than reach a stderr
+/// that the service's spawn nulls anyway.
 fn log_warning(message: &str) {
-    eprintln!("forager: {message}");
+    tracing::warn!("{}", message);
 }
 
 /// Turn a relay status, judged by `verdict`, into Forager's mode, reason and
