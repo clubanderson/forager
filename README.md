@@ -105,4 +105,5 @@ process starts.
 - [Permissions](docs/permissions.md): what Forager requests beyond the
   standard app sandbox, and why.
 - [Hive change proposals](docs/hive-changes/README.md): the changes Forager
-  needs in hive, and what it does until each lands.
+  asked of hive — every one has landed — the contracts it codes against, and
+  the fallback each replaced.

@@ -1,6 +1,6 @@
 # Record which client a contributor registered through
 
-**Hive issue:** [hivecommons/hive#24544](https://github.com/hivecommons/hive/issues/24544)
+**Hive issue:** [hivecommons/hive#24544](https://github.com/hivecommons/hive/issues/24544) — landed (issue closed)
 
 **Design-table row:** "Hive recording which client a contributor registered
 through".
