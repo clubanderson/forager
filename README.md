@@ -72,22 +72,39 @@ the two holds; and when the quota cannot be read at all, Forager refuses to
 start work rather than spend quota it cannot measure.
 
 To change the reserve, set `quota_reserve_percent` (a whole number from 0
-to 100) in Forager's settings file, `$XDG_CONFIG_HOME/forager/settings.json`
-(usually `~/.config/forager/settings.json`):
+to 100; anything larger is held at 100) in Forager's settings file,
+`$XDG_CONFIG_HOME/forager/settings.json` — `~/.config/forager/settings.json`
+on a normal install. Under the Flatpak install the sandbox keeps its own
+config, so the file is
+`~/.var/app/io.github.hivecommons.Forager/config/forager/settings.json`,
+and editing `~/.config/forager/settings.json` on the host does nothing.
+
+The file must stay a complete settings file: `start_at_login` is required,
+so a file holding only `quota_reserve_percent` does not load. Instead, add
+the key to the file Forager wrote, or write the smallest file that loads:
 
 ```json
 {
+  "start_at_login": false,
   "quota_reserve_percent": 35
 }
 ```
 
-The background service reads the file when it starts and writes it back
-when settings change, so edit it while Forager is not running (or restart
-Forager afterwards); the new reserve applies the next time work starts. A
-relay that is already running keeps the reserve it was started with, and
-where the two differ the larger one holds. There is no settings screen yet
-(#181 tracks the gap); until one ships, this file is the way to change the
-reserve.
+A file the service cannot parse is moved aside as
+`settings.json.unreadable` and the defaults — including the 20% reserve —
+come back, so a mistake here quietly undoes the change rather than
+stopping Forager.
+
+The file is read only when the background service starts. That service is
+a separate `forager --service` process which keeps running after the
+Forager window closes, and which writes the whole file back when settings
+change, overwriting a hand edit — so stop the background service itself
+before editing (closing the window or hiding the status icon leaves it
+running), then start Forager again; the new reserve applies the next time
+work starts. A relay that is already running keeps the reserve it was
+started with, and where the two differ the larger one holds. There is no
+settings screen yet (#181 tracks the gap); until one ships, this file is
+the way to change the reserve.
 
 ## When Forager refuses to start work
 
