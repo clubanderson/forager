@@ -71,7 +71,7 @@ releases. Without a capabilities command a client must guess from the version
 string which verbs exist, and cannot fall back cleanly when a feature is
 missing. The same output serves scripts and CI.
 
-## Fallback until it lands
+## Fallback it replaced
 
 Forager treats exit code 0 as success and anything else as failure with the
 stderr text shown to the contributor, re-reads state with existing `-o json`

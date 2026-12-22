@@ -56,7 +56,7 @@ browser sign-in itself, but has nowhere safe to hand the result: writing into
 files. One stdin input keeps hivectl the only owner of hive's credential
 storage.
 
-## Fallback until it lands
+## Fallback it replaced
 
 Forager requires a GitHub CLI sign-in: its first-run checks detect a missing
 one through hivectl and tell the contributor to install `gh` and sign in,

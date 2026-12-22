@@ -47,7 +47,7 @@ Forager's success is measured by how many new contributors join through it
 on hives that adopt it. Hive owners also benefit from knowing which onboarding
 paths bring contributors.
 
-## Fallback until it lands
+## Fallback it replaced
 
 None: without it, neither Forager nor the hive can tell which contributors
 joined through Forager, and that success measure goes unmeasured. Forager

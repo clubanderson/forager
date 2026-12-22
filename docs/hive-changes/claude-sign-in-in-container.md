@@ -61,7 +61,7 @@ the host. A browser link is the sign-in people already know, and running it
 through hivectl keeps hive the only owner of where Claude Code credentials
 live and how they reach the container.
 
-## Fallback until it lands
+## Fallback it replaced
 
 Forager checks through hivectl whether a host Claude Code sign-in exists. If
 not, it shows the exact command to run once (`claude`, then `/login`) and

@@ -47,7 +47,7 @@ on and whether it has anything to do, before they lend their quota to it.
 Today a client must show bare project names and make one request per hive to
 find out which have work.
 
-## Fallback until it lands
+## Fallback it replaced
 
 Forager shows each hive's project name and organisation, and fetches open work
 from each hive's `/api/contribute/status` in turn, showing "unknown" for any

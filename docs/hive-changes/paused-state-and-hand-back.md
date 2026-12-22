@@ -99,7 +99,7 @@ minutes, and stopping strands the issue for up to 30 minutes. Hive gains a
 clear, bounded rule for pauses that the hive owner controls, and stops booking
 quits as failures or disconnects.
 
-## Fallback until it lands
+## Fallback it replaced
 
 - **No paused state:** Forager freezes the agent locally (through the relay
   control in [hivectl-relay-control.md](hivectl-relay-control.md)) and hands

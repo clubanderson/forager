@@ -74,7 +74,7 @@ there to renew. And admitting work with no reading is the one case where the
 relay's quota protection silently does nothing; a contributor lending their
 subscription expects "when unsure, stop".
 
-## Fallback until it lands
+## Fallback it replaced
 
 - **Login hold:** Forager reads the hold from relay status and notifies the
   contributor with which login to renew; the hive still counts the relay until

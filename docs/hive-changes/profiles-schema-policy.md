@@ -56,7 +56,7 @@ same profiles. If any of them is older, today it can silently erase a newer
 field the next time it saves, for example a relay definition, and nothing
 reports the loss.
 
-## Fallback until it lands
+## Fallback it replaced
 
 Forager pins a tested range of hivectl versions, changes profiles only through
 hivectl, and re-reads them after every change to detect a lost field, warning
