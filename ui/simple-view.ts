@@ -88,6 +88,9 @@ function render(): void {
 
 function receive(next: SimpleState): void {
   byId("connection-error").textContent = "";
+  const restart = byId<HTMLButtonElement>("btn-restart-service");
+  restart.hidden = true;
+  restart.disabled = false;
   state = next;
   receivedAt = Date.now();
   render();
@@ -99,6 +102,7 @@ function showDisconnected(message: string): void {
   byId("state-label").textContent = "Not connected";
   document.title = "Forager — Not connected";
   byId("connection-error").textContent = message;
+  byId<HTMLButtonElement>("btn-restart-service").hidden = false;
 }
 
 // The service connection was lost: what was shown is no longer known, so it
@@ -118,8 +122,23 @@ function disconnect(): void {
   checkbox.checked = false;
   checkbox.disabled = true;
   showDisconnected(
-    "Forager lost its connection to the background service. This window updates again when the service is back.",
+    "Forager lost its connection to the background service and is trying to start it again. This window updates again when the service is back.",
   );
+}
+
+// The disconnected state's recovery action: ask the window process to
+// start the background service again. The next state it then sends hides
+// the button again; a failure re-enables it for another try.
+async function restartService(): Promise<void> {
+  const button = byId<HTMLButtonElement>("btn-restart-service");
+  button.disabled = true;
+  byId("error").textContent = "";
+  try {
+    await invoke<void>("restart_service");
+  } catch (err) {
+    button.disabled = false;
+    byId("error").textContent = `Forager could not restart the background service: ${err}`;
+  }
 }
 
 async function send(command: string, args?: Record<string, unknown>): Promise<void> {
@@ -134,6 +153,9 @@ async function send(command: string, args?: Record<string, unknown>): Promise<vo
 document.addEventListener("DOMContentLoaded", async () => {
   byId("btn-pause").addEventListener("click", () => {
     void send(state?.mode === "Paused" ? "resume" : "pause");
+  });
+  byId("btn-restart-service").addEventListener("click", () => {
+    void restartService();
   });
   const checkbox = byId<HTMLInputElement>("no-new-tasks");
   checkbox.addEventListener("change", async () => {
