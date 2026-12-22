@@ -2,6 +2,68 @@
 
 A Linux desktop application for Hive contributors.
 
+## What Forager needs on the host
+
+Forager does not do hive work by itself: it drives the `hivectl`
+command-line tool for every hive interaction — joining a hive, signing in,
+starting, pausing and stopping the relay — and runs each task the relay
+takes in a container. The first-run screen checks for everything below and
+names a fix for whatever is missing.
+
+- **hivectl**, the hive command-line client. Forager looks for `hivectl` on
+  your `PATH` (there is no setting for another path yet) and refuses to
+  start work when the version it reports is below 0.1.0. Controlling
+  relays also needs a hivectl that carries the relay verbs (`relay start`,
+  `pause`, `resume`, `drain`, `hand-back`, `stop`). They landed in hive's
+  v6 line ([hivecommons/hive#24535](https://github.com/hivecommons/hive/issues/24535),
+  closed) and first shipped in release v6.318.0 (2026-12-19), so any
+  current hivectl has them; run `hivectl capabilities` to see which relay
+  verbs yours reports. Where to get hivectl:
+
+  - Extract it from the hive container image. This needs no Go toolchain,
+    only Podman or Docker — the same runtime Forager needs anyway:
+
+    ```sh
+    mkdir -p ~/.local/bin
+    podman create --name hivectl-extract ghcr.io/hivecommons/hive:stable
+    podman cp hivectl-extract:/usr/local/share/hive/hivectl ~/.local/bin/hivectl
+    podman rm hivectl-extract
+    ```
+
+    Replace `podman` with `docker` to do the same with Docker, and make
+    sure `~/.local/bin` is on your `PATH`. On a host installed with hive's
+    `bin/hive-podman-setup.sh` this is already done: the installer keeps a
+    hivectl at `~/.local/bin/hivectl` (rootless) or
+    `/usr/local/bin/hivectl` (rootful) and refreshes it on every re-run.
+
+  - Build it from a hive source checkout with Go:
+
+    ```sh
+    git clone https://github.com/hivecommons/hive
+    cd hive
+    (cd src && go build -o ../bin/hivectl ./cmd/hivectl)
+    ```
+
+    then put that `bin/hivectl` on your `PATH`, or run hive's
+    `bin/hivectl-bootstrap.sh`, which extracts the binary from a release
+    image into the checkout's `./bin/hivectl` for you.
+
+  hive documents hivectl, and these routes, in
+  [its own docs](https://github.com/hivecommons/hive/blob/v6/src/docs/hivectl.md).
+
+- **A container runtime**: Podman (recommended) or Docker. The relay runs
+  each task in a container, so Forager refuses to start work without one.
+
+- **A GitHub sign-in**: an existing GitHub CLI (`gh`) sign-in, or Forager's
+  browser sign-in; see [Browser sign-in](#browser-sign-in).
+
+- **Claude Code**, installed on the host, to sign in to Claude Code; see
+  [Browser sign-in](#browser-sign-in).
+
+Inside the Flatpak, Forager spawns hivectl, `gh`, `claude` and the
+container runtime on the host through the Flatpak portal, so all of the
+above must be installed on the host itself.
+
 ## Build on Linux
 
 With Podman or Docker installed, run this from the checkout:
@@ -31,6 +93,20 @@ tests without building Tauri or requiring WebKitGTK.
 Use `./scripts/build-linux.sh --coverage` to run the same checks and write
 Rust workspace coverage to `target/lcov.info`. Linux CI collects this
 report on x86_64 and uploads it to Codecov.
+
+## Finding your Forager version
+
+Forager does not show the version it is running: the window only names a
+version when a newer release is available, the tray shows none, and the
+unbundled binary has no `--version` flag. To find the version you are
+running:
+
+- **Flatpak install**: `flatpak info io.github.hivecommons.Forager` prints
+  the version of the installed app.
+- **Built from source**: the `version` under `[workspace.package]` in
+  `Cargo.toml` is the checkout's version. Unreleased checkouts share a
+  version, so also note the commit you built from, `git rev-parse HEAD`
+  in the checkout.
 
 ## Browser sign-in
 
@@ -75,7 +151,9 @@ hivectl lacks them. Forager codes against
 fails safe: with a hivectl that predates the verbs, Start stops with "This
 hivectl cannot start or control relays yet", and when the relay's status does
 not report the quota it stops with "Cannot measure quota; not starting work".
-Run `hivectl capabilities` to see which relay verbs your hivectl has.
+Run `hivectl capabilities` to see which relay verbs your hivectl has;
+[What Forager needs on the host](#what-forager-needs-on-the-host) says where
+to get a hivectl that has them.
 
 ## Seeing what Forager is doing
 
@@ -96,6 +174,24 @@ need attention. Set `FORAGER_NO_TRAY=1` to try the no-tray behaviour on a
 desktop that has one. Forager checks for a tray once, when the window
 process starts.
 
+## Logs
+
+Both Forager processes — the window and the `--service` background process —
+write diagnostic logs as daily-rotated `forager.log.<date>` files under the XDG
+state dir. For a binary run from a checkout that is `~/.local/state/forager`;
+the Flatpak runs both processes in its sandbox, where the state dir is the
+app's own, `~/.var/app/io.github.hivecommons.Forager/state/forager`. About a
+week of daily files is kept; older ones are removed. Nothing leaves the
+machine.
+
+The background service runs with its stderr discarded, so these files are the
+only readable record of service-side failures — service startup errors, socket
+accept errors, the lost-connection warnings behind a tray or title that says
+"Not connected", and update-check failures. If the directory cannot be
+written, say on a read-only home, logs go to stderr instead. When reporting a
+bug, attach the log file for the day it happened; the bug report template asks
+for it.
+
 ## More documentation
 
 - [Releasing Forager](docs/releasing.md): build and verify the Flatpak bundles
@@ -107,3 +203,5 @@ process starts.
 - [Hive change proposals](docs/hive-changes/README.md): the changes Forager
   asked of hive — every one has landed — the contracts it codes against, and
   the fallback each replaced.
+- [Code of Conduct](CODE_OF_CONDUCT.md): the standards of behavior for
+  everyone taking part in Forager, and where to report problems privately.

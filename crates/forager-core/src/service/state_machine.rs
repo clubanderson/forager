@@ -257,8 +257,8 @@ impl ServiceStateMachine {
                 self.handle_update_settings(quota_reserve_percent, start_at_login)
                     .await?;
             }
-            ServiceCommand::JoinHive { hub, hive } => {
-                self.handle_join_hive(hub, hive).await?;
+            ServiceCommand::JoinHive { hub, address, hive } => {
+                self.handle_join_hive(hub, address, hive).await?;
             }
             ServiceCommand::GiveConsent { hive, tool } => {
                 self.handle_give_consent(hive, tool).await?;
@@ -352,7 +352,11 @@ impl ServiceStateMachine {
         // the task a pause froze, release the contributor's drain, so it
         // takes tasks again.
         self.resume_relay().await;
-        self.release_relay().await;
+        if !self.release_relay().await && self.state.mode == Mode::Draining {
+            // The relay is still drained: the window keeps showing that,
+            // and turning "no new tasks" off again tries the release again.
+            return StartPlan::Done(std::mem::take(&mut self.outbox));
+        }
         self.before_no_new_tasks = None;
         self.quitting = false;
         self.state.mode = Mode::Working;
@@ -476,6 +480,17 @@ impl ServiceStateMachine {
                 let quit_done = self.quitting && observation.task.is_none();
                 self.poll_failures = 0;
                 self.apply_observation(observation);
+                // A mode the contributor chose was kept while the status
+                // could not be read (see `status_unreadable`), and
+                // `apply_observation` leaves its reason alone: put back the
+                // reason that mode had.
+                if self.state.reason == Some(Reason::relay_status_unreadable()) {
+                    self.state.reason = match self.state.mode {
+                        Mode::Paused => Some(Reason::paused()),
+                        Mode::Draining => Some(Reason::no_work()),
+                        _ => None,
+                    };
+                }
                 if quit_done {
                     self.finish_quit(relay, stop_client).await;
                 } else {
@@ -530,11 +545,18 @@ impl ServiceStateMachine {
     /// they have lasted long enough that the shown state cannot be trusted,
     /// the service asks for attention instead of leaving an unverified
     /// "working" on the tray. The first successful poll clears the count and
-    /// the normal display resumes.
+    /// the normal display resumes. A pause, a "no new tasks" or a quit the
+    /// contributor chose keeps its mode, so Resume and the "no new tasks"
+    /// box still act on it; only the reason says the status is unreadable.
     fn status_unreadable(&mut self) {
         self.poll_failures = self.poll_failures.saturating_add(1);
         if self.poll_failures >= POLL_FAILURES_BEFORE_ATTENTION {
-            self.state.mode = Mode::NeedsAttention;
+            let chosen = self.state.mode == Mode::Paused
+                || self.before_no_new_tasks.is_some()
+                || self.quitting;
+            if !chosen {
+                self.state.mode = Mode::NeedsAttention;
+            }
             self.state.reason = Some(Reason::relay_status_unreadable());
         }
     }
@@ -743,9 +765,15 @@ impl ServiceStateMachine {
                 // its relay, so that takes work again; a pause keeps the
                 // drain until Resume releases it.
                 Some((mode @ (Mode::Idle | Mode::NeedsAttention), reason)) => {
-                    self.state.mode = mode;
-                    self.state.reason = reason;
-                    self.release_relay().await;
+                    if self.release_relay().await {
+                        self.state.mode = mode;
+                        self.state.reason = reason;
+                    } else {
+                        // The relay is still drained: the window keeps
+                        // showing that, and turning "no new tasks" off
+                        // again tries the release again.
+                        self.before_no_new_tasks = Some((mode, reason));
+                    }
                     self.broadcast_state().await;
                 }
                 Some((mode, reason)) => {
@@ -839,10 +867,11 @@ impl ServiceStateMachine {
     /// tasks" off, or going back to work — unless Forager itself holds it
     /// for the quota. Without a relay there is nothing to release; a
     /// release that fails says so, and the next poll shows what the relay
-    /// is really doing.
-    async fn release_relay(&mut self) {
+    /// is really doing. Returns `false` only when the release failed, so
+    /// the relay is still drained.
+    async fn release_relay(&mut self) -> bool {
         let (Some(client), Some(mut relay)) = (self.hive_client.clone(), self.relay.take()) else {
-            return;
+            return true;
         };
         let released = tokio::task::spawn_blocking(move || {
             let released = relay.release(client.as_ref());
@@ -850,7 +879,10 @@ impl ServiceStateMachine {
         })
         .await;
         match released {
-            Ok((relay, Ok(()))) => self.relay = Some(relay),
+            Ok((relay, Ok(()))) => {
+                self.relay = Some(relay);
+                true
+            }
             Ok((relay, Err(e))) => {
                 self.relay = Some(relay);
                 warn!("Cannot let the relay take work again: {}", e);
@@ -858,8 +890,12 @@ impl ServiceStateMachine {
                     code: "RELAY_RESUME_FAILED".to_string(),
                     text: format!("The relay could not take new work again: {e}"),
                 });
+                false
             }
-            Err(e) => warn!("Releasing the relay's drain failed: {}", e),
+            Err(e) => {
+                warn!("Releasing the relay's drain failed: {}", e);
+                true
+            }
         }
     }
 
@@ -1067,7 +1103,12 @@ impl ServiceStateMachine {
         std::mem::take(&mut self.outbox)
     }
 
-    async fn handle_join_hive(&mut self, hub: String, hive: String) -> Result<()> {
+    async fn handle_join_hive(
+        &mut self,
+        hub: String,
+        address: Option<String>,
+        hive: String,
+    ) -> Result<()> {
         if let Some(refusal) = self.join_refusal(&hive) {
             self.outbox.push(refusal);
             return Ok(());
@@ -1076,8 +1117,10 @@ impl ServiceStateMachine {
             Some(client) => {
                 let hive = hive.clone();
                 Some(
-                    tokio::task::spawn_blocking(move || join::join_hive(client.as_ref(), &hub, &hive))
-                        .await?,
+                    tokio::task::spawn_blocking(move || {
+                        join::join_hive_at(client.as_ref(), &hub, address.as_deref(), &hive)
+                    })
+                    .await?,
                 )
             }
             None => None,
@@ -1305,6 +1348,7 @@ mod tests {
     fn join(hive: &str) -> ServiceCommand {
         ServiceCommand::JoinHive {
             hub: "https://hub.example.com".into(),
+            address: None,
             hive: hive.into(),
         }
     }
@@ -2390,5 +2434,147 @@ mod tests {
         sm.handle_command(ServiceCommand::Resume).await.unwrap();
         assert!(!fake.is_relay_paused());
         assert_eq!(fake.get_relay_status().status, "working");
+    }
+
+    #[tokio::test]
+    async fn no_new_tasks_can_be_turned_off_again_after_a_release_that_failed() {
+        let fake = Arc::new(FakeHiveClient::new());
+        let mut sm = consenting_machine(fake.clone()).await;
+        sm.handle_command(ServiceCommand::Start).await.unwrap();
+        assert_eq!(sm.state.mode, Mode::Idle);
+        sm.handle_command(ServiceCommand::SetNoNewTasks { enabled: true })
+            .await
+            .unwrap();
+        assert_eq!(fake.get_relay_status().status, "draining");
+
+        // hivectl cannot resume the relay, so the relay stays drained.
+        fake.set_fail("relay_resume", HiveError::Other("hivectl refused".into()));
+        let events = sm
+            .handle_command(ServiceCommand::SetNoNewTasks { enabled: false })
+            .await
+            .unwrap();
+        assert!(has_error(&events, "RELAY_RESUME_FAILED"), "{events:?}");
+        assert_eq!(fake.get_relay_status().status, "draining");
+        let shown_after_the_failure = sm.state.mode;
+
+        // hivectl works again: turning "No new tasks" off once more must
+        // let the relay take work.
+        fake.clear_fail("relay_resume");
+        sm.handle_command(ServiceCommand::SetNoNewTasks { enabled: false })
+            .await
+            .unwrap();
+        assert_eq!(
+            fake.get_relay_status().status,
+            "working",
+            "the relay is still drained after \"No new tasks\" was turned off again"
+        );
+        assert_eq!(sm.state.mode, Mode::Idle);
+        // While the relay was still drained, the window kept showing it.
+        assert_eq!(shown_after_the_failure, Mode::Draining);
+    }
+
+    #[tokio::test]
+    async fn no_new_tasks_can_be_turned_off_again_after_a_failed_release_with_a_task_running() {
+        let fake = Arc::new(FakeHiveClient::new());
+        let mut sm = working_machine(fake.clone()).await;
+        sm.handle_command(ServiceCommand::SetNoNewTasks { enabled: true })
+            .await
+            .unwrap();
+        assert_eq!(fake.get_relay_status().status, "draining");
+
+        // hivectl cannot resume the relay, so the relay stays drained.
+        fake.set_fail("relay_resume", HiveError::Other("hivectl refused".into()));
+        let events = sm
+            .handle_command(ServiceCommand::SetNoNewTasks { enabled: false })
+            .await
+            .unwrap();
+        assert!(has_error(&events, "RELAY_RESUME_FAILED"), "{events:?}");
+        assert_eq!(fake.get_relay_status().status, "draining");
+        let shown_after_the_failure = sm.state.mode;
+
+        // hivectl works again: turning "No new tasks" off once more must
+        // let the relay take work.
+        fake.clear_fail("relay_resume");
+        sm.handle_command(ServiceCommand::SetNoNewTasks { enabled: false })
+            .await
+            .unwrap();
+        assert_eq!(
+            fake.get_relay_status().status,
+            "working",
+            "the relay is still drained after \"No new tasks\" was turned off again"
+        );
+        assert_eq!(sm.state.mode, Mode::Working);
+        // While the relay was still drained, the window kept showing it.
+        assert_eq!(shown_after_the_failure, Mode::Draining);
+    }
+
+    #[tokio::test]
+    async fn no_new_tasks_is_shown_again_once_the_status_can_be_read() {
+        let fake = Arc::new(FakeHiveClient::new());
+        let mut sm = working_machine(fake.clone()).await;
+        sm.handle_command(ServiceCommand::SetNoNewTasks { enabled: true })
+            .await
+            .unwrap();
+        assert_eq!(sm.state.mode, Mode::Draining);
+
+        // The status cannot be read for about a minute: the window says so.
+        fake.set_fail(
+            "relay_status",
+            HiveError::Other("status unavailable".into()),
+        );
+        for _ in 0..POLL_FAILURES_BEFORE_ATTENTION {
+            sm.poll_relay().await;
+        }
+        assert_eq!(sm.state.reason, Some(Reason::relay_status_unreadable()));
+        let shown_during_the_outage = sm.state.mode;
+
+        // The status can be read again: "No new tasks" is shown as before.
+        fake.clear_fail("relay_status");
+        sm.poll_relay().await;
+        assert_eq!(
+            sm.state.mode,
+            Mode::Draining,
+            "\"No new tasks\" is not shown again after the status could be read"
+        );
+        assert_eq!(sm.state.reason, Some(Reason::no_work()));
+        // The box stayed ticked while the status could not be read.
+        assert_eq!(shown_during_the_outage, Mode::Draining);
+    }
+
+    #[tokio::test]
+    async fn a_paused_task_can_be_resumed_while_the_status_cannot_be_read() {
+        let fake = Arc::new(FakeHiveClient::new());
+        let (mut sm, _now) = paused_machine(fake.clone()).await;
+
+        // The status cannot be read for about a minute, then it can again:
+        // the pause is shown as before.
+        fake.set_fail(
+            "relay_status",
+            HiveError::Other("status unavailable".into()),
+        );
+        for _ in 0..POLL_FAILURES_BEFORE_ATTENTION {
+            sm.poll_relay().await;
+        }
+        assert_eq!(sm.state.reason, Some(Reason::relay_status_unreadable()));
+        fake.clear_fail("relay_status");
+        sm.poll_relay().await;
+        assert_eq!(sm.state.mode, Mode::Paused);
+        assert_eq!(sm.state.reason, Some(Reason::paused()));
+
+        // It cannot be read again. Resume still continues the frozen task.
+        fake.set_fail(
+            "relay_status",
+            HiveError::Other("status unavailable".into()),
+        );
+        for _ in 0..POLL_FAILURES_BEFORE_ATTENTION {
+            sm.poll_relay().await;
+        }
+        assert_eq!(sm.state.reason, Some(Reason::relay_status_unreadable()));
+        sm.handle_command(ServiceCommand::Resume).await.unwrap();
+        assert!(
+            !fake.is_relay_paused(),
+            "Resume was ignored while the status could not be read: the task is still frozen"
+        );
+        assert_eq!(sm.state.mode, Mode::Working);
     }
 }

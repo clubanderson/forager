@@ -71,6 +71,7 @@ Forager requests the following permissions beyond the standard app sandbox. Each
 - Socket directory created with 0700 permissions (user-only)
 - Auth token file created with 0600 permissions
 - Lock file, so a second service leaves a running one's socket alone
+- Owns a session-bus name (dev.hivecommons.forager.SingleInstance), so starting Forager again opens the window of the Forager already running instead of a second one; the Flatpak is granted this name
 - Newline-delimited JSON protocol with versioned commands/events
 - No network exposure — local user only
 
@@ -101,6 +102,7 @@ Forager requests the following permissions beyond the standard app sandbox. Each
 
 **Details:**
 - Talks to org.kde.StatusNotifierWatcher on the session bus
+- Writes the icon image under $XDG_RUNTIME_DIR/tray-icon, where the tray host reads it; the Flatpak shares that folder with the host (xdg-run/tray-icon:create)
 - Each state has its own icon shape and colour
 - The tray menu says what Forager is doing and can reopen the window
 
@@ -108,14 +110,14 @@ Forager requests the following permissions beyond the standard app sandbox. Each
 
 ## Autostart (XDG autostart or Flatpak Background portal)
 
-**Type:** filesystem
+**Type:** ipc
 
-**Reason:** If you enable 'Start at login', Forager creates an autostart entry so the background service launches when you log in — without opening the window. You can disable this anytime in Settings.
+**Reason:** The Flatpak build is granted talk access to the Background portal so a future release can offer starting the background service at login. The grant is reserved but not used today: Forager never creates or removes an autostart entry, and start-at-login cannot be enabled or disabled from within the app — no Settings screen exists yet.
 
 **Details:**
-- Creates ~/.config/autostart/forager.desktop (XDG) or uses the Flatpak Background portal (org.freedesktop.portal.Background)
-- Service starts with --service flag, no window
-- Respects your start-at-login setting
+- Talks to org.freedesktop.portal.Background on the session bus (granted, reserved for the future start-at-login feature)
+- No ~/.config/autostart/forager.desktop entry is written; Forager launches nothing at login
+- No in-app control for start-at-login exists yet
 
 ---
 
