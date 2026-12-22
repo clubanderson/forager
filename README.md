@@ -54,11 +54,46 @@ Forager lists the hives on `https://hive.hivecommons.dev` unless
 `FORAGER_HUB_URL` names another hub. Set it at launch to point Forager at a
 different hub, such as a self-hosted one.
 
+## The quota reserve
+
+Forager lends the quota of your AI subscription to the hive, but keeps a
+slice for you: the **quota reserve** is the percentage of the quota left
+that Forager will not lend past. It defaults to **20%**, so with the
+default a relay takes new tasks while more than a fifth of your quota is
+left.
+
+When you start work, Forager passes the reserve to the relay
+(`hivectl relay start --quota-reserve 20`) and keeps watching the quota
+reading itself. Once the quota left reaches the reserve, the task that is
+running finishes, no new task starts, and work resumes after the quota
+resets. The Simple View shows where you stand — `58% left · stops at your
+20% reserve`. When the relay reports a reserve of its own, the larger of
+the two holds; and when the quota cannot be read at all, Forager refuses to
+start work rather than spend quota it cannot measure.
+
+To change the reserve, set `quota_reserve_percent` (a whole number from 0
+to 100) in Forager's settings file, `$XDG_CONFIG_HOME/forager/settings.json`
+(usually `~/.config/forager/settings.json`):
+
+```json
+{
+  "quota_reserve_percent": 35
+}
+```
+
+The background service reads the file when it starts and writes it back
+when settings change, so edit it while Forager is not running (or restart
+Forager afterwards); the new reserve applies the next time work starts. A
+relay that is already running keeps the reserve it was started with, and
+where the two differ the larger one holds. There is no settings screen yet
+(#181 tracks the gap); until one ships, this file is the way to change the
+reserve.
+
 ## When Forager refuses to start work
 
-Forager starts the relay with your quota reserve and holds new tasks once
-the quota left reaches it, resuming after the reset. It refuses to start, or
-stops, a relay when:
+Forager starts the relay with your [quota reserve](#the-quota-reserve) and
+holds new tasks once the quota left reaches it, resuming after the reset. It
+refuses to start, or stops, a relay when:
 
 - the hive reports no version, or one below the minimum Forager supports;
 - the relay does not run its tasks in a Podman, Docker or krun container;
