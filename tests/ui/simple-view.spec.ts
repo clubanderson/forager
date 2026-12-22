@@ -188,7 +188,8 @@ test('offers restarting the service while disconnected', async ({ page }) => {
   await push(page, {});
   await expect(page.locator('#state-label')).toHaveText('Working');
   await expect(restart).toBeHidden();
-  await expect(restart).toBeEnabled();
+  // A role query skips hidden elements, so find the hidden button by id.
+  await expect(page.locator('#btn-restart-service')).toBeEnabled();
 });
 
 test('reports a failed service restart and offers it again', async ({ page }) => {
