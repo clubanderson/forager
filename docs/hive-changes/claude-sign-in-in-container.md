@@ -26,9 +26,10 @@ browser, and pass back any code, without a terminal.
 - So signing in needs a terminal on the host, and keeping signed in needs the
   host's Claude Code to run now and then.
 
-To verify when filing: whether Claude Code's current login flow prints a URL
-and accepts a pasted code non-interactively (for example `claude setup-token`
-or a future headless login), which decides how much of this is a hive change.
+Verified when filing: Claude Code's login flow prints a URL and accepts a
+pasted code non-interactively, so the whole of this is a hive change. The
+outcome is recorded on hivecommons/hive#24542, which closed with
+`hivectl ai-login claude` implemented.
 
 ## Proposed contract
 
@@ -73,5 +74,5 @@ notification gives the same instruction.
 - A contributor can sign Claude Code in through a browser link driven by
   hivectl, and a relay then runs with that login.
 - The login's status is readable as JSON.
-- If verification shows Claude Code cannot do this headlessly, the issue
-  records that, and Forager keeps its fallback.
+- Verification showed Claude Code can do this headlessly, and the issue
+  records the outcome; the fallback above remains for older hives only.
