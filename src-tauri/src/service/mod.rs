@@ -101,10 +101,19 @@ pub fn run_service(app_handle: tauri::AppHandle) -> Result<(), Box<dyn std::erro
             }
         });
 
-        tokio::signal::ctrl_c().await?;
+        // SIGTERM is how a session manager ends the service at logout (and
+        // how `kill` does), so it takes the same path as Ctrl-C: without
+        // this, the service dies without handing its relay back or
+        // stopping it, and the relay keeps running unsupervised.
+        let mut sigterm =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {}
+            _ = sigterm.recv() => {}
+        }
         info!("Shutdown signal received");
 
-        service.shutdown().await?;
+        service.shutdown_gracefully().await?;
         Ok::<(), anyhow::Error>(())
     })?;
 
